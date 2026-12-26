@@ -4,7 +4,7 @@
 
 Reproductor de dos vídeos sincronizados para Windows: fondo central y subtítulos laterales, con un panel de operación y hasta tres salidas externas. Un splitter puede duplicar los subtítulos en dos pantallas físicas; esa señal compartida solo admite una calibración digital conjunta. Las salidas independientes permiten calibraciones distintas.
 
-## Estado al 25 de diciembre de 2026
+## Estado al 26 de diciembre de 2026
 
 - ES-006 a ES-009C: candidatos locales de validación, calibración, reemplazo de actos, protección de configuraciones de prueba y lectura de metadatos reales. Se conservaron las evidencias de fallos anteriores.
 - ES-010C: ensayo contractual breve de 25 segundos con clips sintéticos aprobado en evidencia (código 0, 11 filas de datos y 32 capturas). Se comprobaron sincronización, saltos, Negro y cierre de los procesos propios. No acredita el final natural del vídeo, una función de 45:30 ni proyectores físicos.
@@ -12,6 +12,8 @@ Reproductor de dos vídeos sincronizados para Windows: fondo central y subtítul
 - ES-011: candidata histórica con lista de actos, **no utilizar en presentaciones**. ES-012 es la candidata local posterior con identidad estable de actos, duplicación y regresiones nuevas de preparación, reordenamiento, recuperación y persistencia. No cuenta con ensayo contractual actualizado ni prueba física, y todavía no está certificada para presentaciones.
 
 - ES-013: candidata portable local. El ensayo breve histórico pasó; tras un fallo de sincronización en la primera corrida larga se corrigió el seguimiento de los dos vídeos. La prueba sintética de 45:30 posterior pasó, según los registros cotejados. **Candidata para ensayo controlado, NO-GO para función real** hasta verificar físicamente los actos completos, las pantallas y el audio. Conservar el sistema anterior y sus ajustes como respaldo. El código candidato no se ha publicado.
+
+- ES-014: dos candidatas locales (corrección funcional y Prisma D). La selección de actos actualiza Fondo y Subtítulos; Reproducir verifica el par seleccionado. 891 comprobaciones reportadas por candidata, seis huellas de entrega y bundle verificados. El ensayo largo quedó incompleto por un fallo de captura del arnés; **solo para ensayo**, sin certificación para función. Conservar ES-013 como respaldo en modo directo.
 
 ## Experiencia aprobada
 
@@ -23,4 +25,4 @@ Reproductor de dos vídeos sincronizados para Windows: fondo central y subtítul
 
 ## Próxima validación
 
-Mantener la candidata que pasó el ensayo sin cambios para el ensayo controlado en destino. Proteger la configuración del operador antes de usarla, comprobar las salidas y el audio reales y conservar el programa habitual. Un perfil de ensayo independiente queda pendiente; no confundir el resultado sintético con aprobación de la función. La presentación real requiere validación física de proyectores, audio, encuadre y sincronía. Las entregas candidatas locales no se declaran publicadas, integradas ni certificadas por este registro.
+Conservar ES-013 intacta como respaldo y completar la prueba contractual y de sala de ES-014 antes de recomendar la nueva candidata. Proteger la configuración del operador antes de usarla, comprobar las salidas y el audio reales y conservar el programa habitual. Un perfil de ensayo independiente queda pendiente; no confundir el resultado sintético con aprobación de la función. La presentación real requiere validación física de proyectores, audio, encuadre y sincronía. Las entregas candidatas locales no se declaran publicadas, integradas ni certificadas por este registro.
