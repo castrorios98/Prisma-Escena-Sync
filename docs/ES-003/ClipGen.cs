@@ -21,17 +21,21 @@ class ClipGen {
         string ffmpeg = args[3];
         int kbps = args.Length > 4 ? int.Parse(args[4], CultureInfo.InvariantCulture) : 1200;
         int total = (int)Math.Round(duration * FPS);
-        Directory.CreateDirectory(Path.GetDirectoryName(outPath));
-        string ffArgs = "-hide_banner -loglevel error -y -f rawvideo -pix_fmt bgr24 -s " + W + "x" + H +
-            " -r " + FPS + " -i - -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 -t " +
+        if ((style != "fondo" && style != "subtitulos") ||
+            (duration != 120 && duration != 2730) || File.Exists(outPath) ||
+            Path.GetDirectoryName(outPath) != AppDomain.CurrentDomain.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar))
+            throw new InvalidOperationException("Destino o perfil no permitido");
+        bool fondo = style == "fondo";
+        string ffArgs = "-hide_banner -loglevel error -n -f rawvideo -pix_fmt bgr24 -s " + W + "x" + H +
+            " -r " + FPS + " -i - " + (fondo ? "-f lavfi -i anullsrc=channel_layout=stereo:sample_rate=48000 " : "") + "-t " +
             duration.ToString("0.###", CultureInfo.InvariantCulture) +
             " -c:v h264_mf -b:v " + kbps + "k -pix_fmt yuv420p -g " + FPS +
-            " -c:a aac -b:a 64k -movflags +faststart \"" + outPath + "\"";
+            (fondo ? " -c:a aac -b:a 64k" : " -an") +
+            " -metadata comment=ES006-v1-" + style + " -movflags +faststart \"" + outPath + "\"";
         var psi = new ProcessStartInfo(ffmpeg, ffArgs) {
             UseShellExecute = false, RedirectStandardInput = true, RedirectStandardError = true,
             CreateNoWindow = true
         };
-        bool fondo = style == "fondo";
         Color bg = fondo ? Color.FromArgb(14, 30, 44) : Color.FromArgb(26, 20, 48);
         Color accent = fondo ? Color.FromArgb(242, 182, 94) : Color.FromArgb(179, 166, 255);
         Color band = fondo ? Color.FromArgb(38, 78, 112) : Color.FromArgb(76, 56, 130);

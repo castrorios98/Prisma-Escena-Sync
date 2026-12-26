@@ -38,7 +38,7 @@ sealed partial class Panel {
     Border headerBar, prepFooter, previewsPanel, transportCard, opBand;
     StackPanel controlsPanel;
     Image brandLogo;
-    Button prepModeBtn, opModeBtn, goPrepBtn, probarBtn, guardarBtn, prepararBtn, stopBtn, blackVisual;
+    Button prepModeBtn, opModeBtn, goPrepBtn, adjustBtn, fitBtn, probarBtn, guardarBtn, prepararBtn, stopBtn, blackVisual;
     Path prepModeIcon, opModeIcon;
     TextBlock prepModeTitle, opModeTitle, prepModeSub, opModeSub;
     PillView prepPill, opPill;
@@ -46,6 +46,14 @@ sealed partial class Panel {
     ColumnDefinition previewColDef;
     TextBlock previewSubText, previewsTitle, bandAudioMeta;
     List<Border> prepCards = new List<Border>();
+    List<Act> acts = new List<Act>();
+    Act currentAct, pendingAct, selectedAct;
+    string shownActs;                  // lo que la lista muestra ahora
+    string preparedBg, preparedSubs;   // el par cargado; puede ser anterior a una edición
+    bool updatingActList;
+    ListBox actListBox;
+    Button addActBtn, editActBtn, removeActBtn, moveUpActBtn, moveDownActBtn, prepareNextActBtn, prepareNextBtn, duplicateActBtn;
+    TextBlock actsStatus;
 
     // Preparación
     Border bgCard, subCard, rowCenter, rowSide1, rowSide2, prepAlert;
@@ -167,7 +175,7 @@ sealed partial class Panel {
         brandLogo.Margin = new Thickness(0, 0, 12, 0);
         brand.Children.Add(brandLogo);
         var brandCopy = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        var kicker = Theme.Txt("PRISMA", 9.5, Theme.Amber, Theme.FontDisplay, FontWeights.SemiBold);
+        var kicker = Theme.Txt("PRISMA", 9.5, Theme.Aqua, Theme.FontDisplay, FontWeights.SemiBold);
         var name = new TextBlock { FontFamily = Theme.FontDisplay, FontSize = 21, FontWeight = FontWeights.SemiBold };
         var n1 = new Run("Escena"); var n2 = new Run("Sync") { Foreground = Theme.Aqua };
         name.Inlines.Add(n1); name.Inlines.Add(n2);
@@ -177,7 +185,7 @@ sealed partial class Panel {
 
         // Selector de modo
         var modes = new Border {
-            Background = Theme.Frozen(8, 12, 17), BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
+            Background = Theme.Surface, BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(14), Padding = new Thickness(4), HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -197,7 +205,7 @@ sealed partial class Panel {
         opPill = new PillView(); opPill.Muted("Sin archivos");
         statusStack.Children.Add(prepPill.Box);
         statusStack.Children.Add(opPill.Box);
-        var ver = Theme.Mono("Prototipo 0.2 · ES-002 · sin datos reales", 9.5, Theme.Muted);
+        var ver = Theme.Mono("Candidata ES-014 · pendiente de prueba en sala", 9.5, Theme.Muted);
         ver.Margin = new Thickness(0, 4, 0, 0);
         statusStack.Children.Add(ver);
         grid.Children.Add(statusStack); Grid.SetColumn(statusStack, 2);
@@ -244,7 +252,7 @@ sealed partial class Panel {
     }
     void StyleModeTab(Button b, Path icon, TextBlock title, TextBlock sub, bool active) {
         if (active) {
-            b.Background = Theme.Surface2; b.BorderBrush = Theme.Frozen(52, 73, 93);
+            b.Background = Theme.Surface2; b.BorderBrush = Theme.LineStrong;
             b.Opacity = 1; icon.Stroke = Theme.Aqua; title.Foreground = Theme.White; sub.Foreground = Theme.Text2;
         } else {
             b.Background = Theme.Transparent; b.BorderBrush = Theme.Transparent;
@@ -254,6 +262,25 @@ sealed partial class Panel {
     void SwitchToPreparation() { mode = PanelMode.Preparation; UpdateModeTabs(); UpdateVisualState(); }
     void SwitchToOperation() { mode = PanelMode.Operation; UpdateModeTabs(); UpdateVisualState(); }
     void OnMontageReady() { if (mode != PanelMode.Operation) SwitchToOperation(); }
+    void EnterAdjustMode() {
+        if (running) Pause();
+        SwitchToPreparation();
+        if (clock != null && Ready && failure == UiFailure.None)
+            status.Text = "Modo Ajustar: mueva o redimensione las ventanas; use «Encajar en pantalla» para devolverlas a su pantalla asignada.";
+        UpdateVisualState();
+    }
+    void UpdateOutputLocks() {
+        bool adjust = OutputGeometry.CanAdjust(mode == PanelMode.Preparation, running, editor != null, failure != UiFailure.None);
+        for (int i = 0; i < outputs.Count; i++) {
+            Output o = outputs[i];
+            if (o.Adjustable == adjust) continue;
+            o.SetAdjustable(adjust);
+            if (adjust) lockedRects.Remove(o);
+            else {
+                try { lockedRects[o] = o.BoundsPx(); } catch { }
+            }
+        }
+    }
 
     void AttachPreviewSources() {
         if (bgPreviewImage != null) bgPreviewImage.Source = mainImage;
@@ -261,6 +288,19 @@ sealed partial class Panel {
     }
 
     void Fail(UiFailure kind, string message, Output alreadyClosing = null) {
+        if (fallback != null && kind == UiFailure.File) {
+            SetBlack(true);
+            if (!recovering && SafeDestinations()) {
+                var previous=fallback;
+                autoStart = null;
+                previous.Error=message;
+                Prepare(previewSession,null,previous);
+                return;
+            }
+            string reason="No se pudo verificar el acto anterior. Detenido en negro. " + message;
+            StopInBlack(reason);
+            return;
+        }
         pendingFailure = kind;
         failureMessage = message;
         Reset(message, alreadyClosing);
@@ -315,10 +355,56 @@ sealed partial class Panel {
         var videosCard = Theme.Card(videosBody, new Thickness(0, 0, 8, 12), new Thickness(16, 12, 16, 14));
         prepCards.Add(videosCard); left.Children.Add(videosCard);
 
+        // 01b Lista de actos
+        var actsBody = new StackPanel();
+        TextBlock actsSub;
+        var actsHead = BuildSectionHead("03", "Lista de actos", "Cargue todos los pares por adelantado, corríjalos o reordénelos. La calibración de las salidas se conserva.", out actsSub);
+        prepSecSubs.Add(actsSub);
+        actsBody.Children.Add(actsHead);
+        actListBox = new ListBox { Background = Theme.Surface, Foreground = Theme.Text, ItemContainerStyle = Theme.ActRowStyle(), Height = 132, Margin = new Thickness(0, 0, 0, 8), BorderBrush = Theme.Line, BorderThickness = new Thickness(1) };
+        AutomationProperties.SetName(actListBox, "Lista de actos");
+        actListBox.SelectionChanged += delegate { if (updatingActList) return; SelectForPlay(actListBox.SelectedItem as Act); UpdateVisualState(); };
+        // Al volver del modo directo la fila ya resaltada también se puede elegir.
+        actListBox.PreviewMouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e) {
+            var row = ItemsControl.ContainerFromElement(actListBox, e.OriginalSource as DependencyObject) as ListBoxItem;
+            if (row != null && row.IsSelected && targetAct == null) {
+                SelectForPlay(row.Content as Act); UpdateVisualState();
+            }
+        };
+        actsBody.Children.Add(actListBox);
+        actsStatus = Theme.Txt("Sin actos cargados.", 10.5, Theme.Muted);
+        actsStatus.TextWrapping = TextWrapping.Wrap; actsStatus.Margin = new Thickness(0, 0, 0, 8);
+        actsBody.Children.Add(actsStatus);
+        var actButtons = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
+        addActBtn = Theme.SecondaryButton("Añadir acto", IconFilm); addActBtn.Padding = new Thickness(10, 0, 10, 0); addActBtn.Margin = new Thickness(0, 0, 6, 0);
+        editActBtn = Theme.SecondaryButton("Editar", IconSettings); editActBtn.Padding = new Thickness(10, 0, 10, 0); editActBtn.Margin = new Thickness(0, 0, 6, 0);
+        removeActBtn = Theme.SecondaryButton("Quitar", IconStop); removeActBtn.Padding = new Thickness(10, 0, 10, 0); removeActBtn.Margin = new Thickness(0, 0, 6, 0);
+        moveUpActBtn = Theme.SecondaryButton("Subir", IconBack); moveUpActBtn.Padding = new Thickness(10, 0, 10, 0); moveUpActBtn.Margin = new Thickness(0, 0, 6, 0);
+        moveDownActBtn = Theme.SecondaryButton("Bajar", IconForward); moveDownActBtn.Padding = new Thickness(10, 0, 10, 0); moveDownActBtn.Margin = new Thickness(0, 0, 6, 0);
+        addActBtn.Click += delegate { AddAct(); UpdateVisualState(); };
+        editActBtn.Click += delegate { EditSelectedAct(); UpdateVisualState(); };
+        removeActBtn.Click += delegate { RemoveSelectedAct(); UpdateVisualState(); };
+        moveUpActBtn.Click += delegate { MoveSelectedAct(-1); UpdateVisualState(); };
+        moveDownActBtn.Click += delegate { MoveSelectedAct(1); UpdateVisualState(); };
+        actButtons.Children.Add(addActBtn); actButtons.Children.Add(editActBtn); actButtons.Children.Add(removeActBtn);
+        actButtons.Children.Add(moveUpActBtn); actButtons.Children.Add(moveDownActBtn);
+        duplicateActBtn = Theme.SecondaryButton("Duplicar", IconFilm); duplicateActBtn.Padding = new Thickness(10, 0, 10, 0); duplicateActBtn.Margin = new Thickness(6, 0, 0, 0);
+        duplicateActBtn.Click += delegate { DuplicateSelectedAct(); UpdateVisualState(); };
+        actButtons.Children.Add(duplicateActBtn);
+        actsBody.Children.Add(actButtons);
+        prepareNextActBtn = Theme.PrimaryButton("Preparar siguiente acto", IconPlay);
+        prepareNextActBtn.MinWidth = 190; prepareNextActBtn.Margin = new Thickness(0, 0, 0, 4);
+        AutomationProperties.SetName(prepareNextActBtn, "Preparar siguiente acto");
+        prepareNextActBtn.Click += delegate { PrepareNextAct(); UpdateVisualState(); };
+        prepareNextBtn = prepareNextActBtn;
+        actsBody.Children.Add(prepareNextActBtn);
+        var actsCard = Theme.Card(actsBody, new Thickness(0, 0, 8, 12), new Thickness(16, 12, 16, 14));
+        prepCards.Add(actsCard); left.Children.Add(actsCard);
+
         // 02 Pantallas
         var screensBody = new StackPanel();
         TextBlock screensSub;
-        var screensHead = BuildSectionHead("02", "Pantallas y salidas", "La pantalla principal queda libre para el operador. Lateral 2 es opcional y comparte la señal de subtítulos de Lateral 1.", out screensSub);
+        var screensHead = BuildSectionHead("02", "Pantallas y salidas", "Reserve la pantalla del operador. Lateral 2 es opcional y comparte la señal de subtítulos de Lateral 1.", out screensSub);
         prepSecSubs.Add(screensSub);
         screensBody.Children.Add(screensHead);
         rowCenter = BuildScreenRow(true, center, "Centro", "video de fondos", out centerMeta, out centerChip, out centerBtn);
@@ -333,11 +419,17 @@ sealed partial class Panel {
         var identify = Theme.SecondaryButton("Identificar pantallas", IconEye);
         identify.Padding = new Thickness(12, 0, 12, 0);
         identify.Click += delegate { Identify(); UpdateVisualState(); };
-        var calib = Theme.GhostButton("Escuadra de calibración", IconCalib);
-        calib.IsEnabled = false; calib.Margin = new Thickness(8, 0, 8, 0);
-        calib.ToolTip = "Escuadra de calibración: lote separado, issue #2. No disponible en esta entrega.";
-        var calibChip = new ChipView(); calibChip.Violet("Issue #2 · lote aparte");
-        actions.Children.Add(identify); actions.Children.Add(calib); actions.Children.Add(calibChip.Box);
+        var calib = Theme.GhostButton("Calibrar", IconCalib);
+        var replace = Theme.GhostButton("Reemplazar videos", IconRestart);
+        fitBtn = Theme.GhostButton("Encajar en pantalla", IconMonitor);
+        fitBtn.Padding = new Thickness(12, 0, 12, 0);
+        fitBtn.ToolTip = "Encaja cada salida real a pantalla completa en su pantalla asignada; en ensayo devuelve las ventanas pequeñas.";
+        AutomationProperties.SetName(fitBtn, "Encajar salidas en su pantalla asignada");
+        fitBtn.Visibility = Visibility.Collapsed;
+        calib.Click += delegate { Calibrate(); };
+        replace.Click += delegate { ReplaceAct(); };
+        fitBtn.Click += delegate { FitOutputs(); };
+        actions.Children.Add(identify); actions.Children.Add(calib); actions.Children.Add(replace); actions.Children.Add(fitBtn);
         screensBody.Children.Add(actions);
         var screensCard = Theme.Card(screensBody, new Thickness(0), new Thickness(16, 12, 16, 14));
         prepCards.Add(screensCard); left.Children.Add(screensCard);
@@ -397,7 +489,7 @@ sealed partial class Panel {
         checkBody.Children.Add(Theme.Txt("Antes de operar", 17, Theme.Text, Theme.FontDisplay, FontWeights.SemiBold));
         var checkGap = new Border { Height = 8 }; checkBody.Children.Add(checkGap);
         chkFiles = BuildCheckRow("Dos archivos MP4 locales", "El fondo y los subtítulos se abren sin errores.");
-        chkScreens = BuildCheckRow("Pantallas asignadas sin usar la principal", "Compruebe el orden con «Identificar pantallas».");
+        chkScreens = BuildCheckRow("Pantallas asignadas sin usar el panel", "Extienda Windows. Centro y subtítulos necesitan dos salidas distintas además del operador.");
         chkDuration = BuildCheckRow("Duraciones compatibles", "Se comprueba al preparar.");
         chkBlack = BuildCheckRow("Ensayo pendiente de salidas físicas", "Use «Probar en ventanas» antes de abrir los proyectores.");
         checkBody.Children.Add(BuildCheckRowHost(chkFiles));
@@ -413,7 +505,7 @@ sealed partial class Panel {
 
         // Pie
         prepFooter = new Border {
-            Background = Theme.Frozen(9, 13, 18), BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 1, 0, 0),
+            Background = Theme.Surface, BorderBrush = Theme.Line, BorderThickness = new Thickness(0, 1, 0, 0),
             Padding = new Thickness(24, 10, 24, 10)
         };
         var footGrid = new Grid();
@@ -464,7 +556,7 @@ sealed partial class Panel {
 
     Border BuildFileCard(bool main, TextBox field, out TextBlock name, out TextBlock meta, out TextBlock note, out ChipView chip, out Button choose) {
         var card = new Border {
-            Background = Theme.Frozen(10, 14, 19), BorderBrush = Theme.LineStrong, BorderThickness = new Thickness(1),
+            Background = Theme.Canvas, BorderBrush = Theme.LineStrong, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(12), Padding = new Thickness(11), MinHeight = 118,
             AllowDrop = true
         };
@@ -547,7 +639,7 @@ sealed partial class Panel {
 
     Border BuildAudioStrip() {
         var b = new Border {
-            Background = Theme.Frozen(8, 12, 17), BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
+            Background = Theme.Surface, BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(11), Padding = new Thickness(10, 8, 10, 8), Margin = new Thickness(0, 10, 0, 0)
         };
         var grid = new Grid();
@@ -574,7 +666,7 @@ sealed partial class Panel {
 
     Border BuildScreenRow(bool assigned, ComboBox combo, string title, string subtitle, out TextBlock meta, out ChipView chip, out Button picker) {
         var row = new Border {
-            Background = Theme.Frozen(8, 12, 17), BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
+            Background = Theme.Surface, BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(11), Padding = new Thickness(10, 7, 10, 7)
         };
         var grid = new Grid();
@@ -627,7 +719,7 @@ sealed partial class Panel {
         ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center; icBox.Child = ic;
         grid.Children.Add(icBox);
         var copy = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        copy.Children.Add(Theme.Txt("Pantalla 1 · principal", 11.5, Theme.Text2, Theme.FontUi, FontWeights.SemiBold));
+        copy.Children.Add(Theme.Txt("Pantalla del panel", 11.5, Theme.Text2, Theme.FontUi, FontWeights.SemiBold));
         copy.Children.Add(Theme.Txt("Reservada para el panel de control · no se usa como salida", 10, Theme.Muted));
         grid.Children.Add(copy); Grid.SetColumn(copy, 1);
         row.Child = grid;
@@ -640,7 +732,7 @@ sealed partial class Panel {
             screenPopup = new Popup { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Bottom };
             screenMenu = new StackPanel();
             screenPopup.Child = new Border {
-                Background = Theme.Frozen(16, 24, 33), BorderBrush = Theme.LineStrong, BorderThickness = new Thickness(1),
+                Background = Theme.Surface2, BorderBrush = Theme.LineStrong, BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(10), Padding = new Thickness(6), MinWidth = 250,
                 Child = screenMenu
             };
@@ -764,7 +856,15 @@ sealed partial class Panel {
         goPrepBtn = Theme.SecondaryButton("Ir a Preparación", IconArrow);
         goPrepBtn.MinHeight = 34; goPrepBtn.Padding = new Thickness(10, 0, 10, 0); goPrepBtn.Visibility = Visibility.Collapsed;
         goPrepBtn.Click += delegate { SwitchToPreparation(); };
-        bandGrid.Children.Add(goPrepBtn); Grid.SetColumn(goPrepBtn, 3);
+        adjustBtn = Theme.SecondaryButton("Ajustar salidas", IconSettings);
+        adjustBtn.MinHeight = 34; adjustBtn.Padding = new Thickness(10, 0, 10, 0); adjustBtn.Margin = new Thickness(0, 0, 8, 0);
+        adjustBtn.Visibility = Visibility.Collapsed;
+        adjustBtn.ToolTip = "Pausa si está en vivo y vuelve al modo Ajustar sin perder el encuadre, Negro ni las asignaciones.";
+        AutomationProperties.SetName(adjustBtn, "Ajustar salidas");
+        adjustBtn.Click += delegate { EnterAdjustMode(); };
+        var bandActions = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+        bandActions.Children.Add(adjustBtn); bandActions.Children.Add(goPrepBtn);
+        bandGrid.Children.Add(bandActions); Grid.SetColumn(bandActions, 3);
         opBand.Child = bandGrid;
         view.Children.Add(opBand); Grid.SetRow(opBand, 0);
 
@@ -776,7 +876,7 @@ sealed partial class Panel {
         Grid.SetRow(opStageGrid, 1); view.Children.Add(opStageGrid);
 
         previewsPanel = new Border {
-            Background = Theme.PreviewBrush, BorderBrush = Theme.Frozen(45, 62, 80), BorderThickness = new Thickness(1),
+            Background = Theme.PreviewBrush, BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(20), Padding = new Thickness(14), Margin = new Thickness(0, 0, 0, 0)
         };
         var previewStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -816,7 +916,7 @@ sealed partial class Panel {
 
         // Transporte
         transportCard = new Border {
-            Background = Theme.TransportBrush, BorderBrush = Theme.Frozen(45, 62, 80), BorderThickness = new Thickness(1),
+            Background = Theme.TransportBrush, BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(20), Padding = new Thickness(18, 18, 18, 20), Margin = new Thickness(14, 0, 0, 0)
         };
         var trStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -914,6 +1014,7 @@ sealed partial class Panel {
         };
         var grid = new Grid();
         image = new Image { Stretch = Stretch.Uniform, SnapsToDevicePixels = true };
+        AutomationProperties.SetAutomationId(image, main ? "PanelPreviewFondos" : "PanelPreviewSubtitulos");
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.LowQuality);
         grid.Children.Add(image);
 
@@ -1036,7 +1137,7 @@ sealed partial class Panel {
 
     Border BuildOpOutputCard(string title, string metaDefault, bool side, out Border accent, out TextBlock meta, out ChipView chip) {
         var card = new Border {
-            Background = Theme.Frozen(15, 22, 31), BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
+            Background = Theme.Surface, BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(13), Padding = new Thickness(10, 9, 11, 9)
         };
         var grid = new Grid();
@@ -1178,6 +1279,7 @@ sealed partial class Panel {
         if (!uiReady || prepView == null) return;
         if (running) uiStarted = true;
         UpdateModeTabs();
+        UpdateOutputLocks();
         UpdatePrepVisuals();
         UpdateOperationVisuals();
         UpdateSelectionPills();
@@ -1191,11 +1293,12 @@ sealed partial class Panel {
         bool busy = clock != null;
         bool ready = Ready;
 
-        UpdateFileCard(true, bgCard, bgName, bgMeta, bgNote, bgChip, bgChoose, background, bgValid, ready);
-        UpdateFileCard(false, subCard, subName, subMeta, subNote, subChip, subChoose, subtitles, subValid, ready);
+        bool pairOpen = ready && (targetAct == null || (currentAct == targetAct && !CurrentIsStale()));
+        UpdateFileCard(true, bgCard, bgName, bgMeta, bgNote, bgChip, bgChoose, background, bgValid, pairOpen);
+        UpdateFileCard(false, subCard, subName, subMeta, subNote, subChip, subChoose, subtitles, subValid, pairOpen);
         if (muteToggle != null) muteToggle.IsChecked = mute.IsChecked == true;
 
-        UpdateScreenRow(rowCenter, center, centerMeta, centerChip, centerBtn, "Elija pantalla · principal reservada", "Asignada", 1, filesOk, busy);
+        UpdateScreenRow(rowCenter, center, centerMeta, centerChip, centerBtn, "Elija pantalla · reserve el panel", "Asignada", 1, filesOk, busy);
         UpdateScreenRow(rowSide1, side1, side1Meta, side1Chip, side1Btn, "Elija pantalla lateral", "Asignada", 1, filesOk, busy);
         UpdateScreenRow(rowSide2, side2, side2Meta, side2Chip, side2Btn, "Opcional · misma señal que Lateral 1", "Compartida", 2, filesOk, busy);
 
@@ -1205,7 +1308,7 @@ sealed partial class Panel {
             int ci = center.SelectedIndex, s1 = side1.SelectedIndex, s2 = side2.SelectedIndex;
             screensOk = ci > 0 && s1 > 0 && ci != s1 && (s2 == 0 || (s2 != ci && s2 != s1));
             if (screensOk && screens != null) {
-                if (screens[ci - 1].Primary || screens[s1 - 1].Primary || (s2 > 0 && screens[s2 - 1].Primary)) screensOk = false;
+                if (OperatorScreen(screens[ci - 1]) || OperatorScreen(screens[s1 - 1]) || (s2 > 0 && OperatorScreen(screens[s2 - 1]))) screensOk = false;
             }
         } catch { screensOk = false; }
 
@@ -1217,12 +1320,12 @@ sealed partial class Panel {
         prepStatusNote.Visibility = string.IsNullOrEmpty(status.Text) ? Visibility.Collapsed : Visibility.Visible;
 
         // Checklist
-        if (bgValid && subValid) SetCheck(chkFiles, 1, ready ? "Fondo y subtítulos abiertos." : "Ambos archivos locales son válidos.");
+        if (bgValid && subValid) SetCheck(chkFiles, 1, pairOpen ? "Fondo y subtítulos abiertos." : "Ambos archivos locales son válidos.");
         else if (!string.IsNullOrEmpty(background.Text) || !string.IsNullOrEmpty(subtitles.Text)) SetCheck(chkFiles, 3, "Elija un MP4 local válido para fondos y subtítulos.");
         else SetCheck(chkFiles, 0, "El fondo y los subtítulos se abren sin errores.");
-        if (screensOk) SetCheck(chkScreens, 1, "Centro y lateral asignados sin usar la pantalla principal.");
+        if (screensOk) SetCheck(chkScreens, 1, "Centro y subtítulos separados. Con splitter ambos proyectores comparten ajuste.");
         else if (busy && previewSession) SetCheck(chkScreens, 2, "Ensayo en ventanas activo, sin pantallas físicas.");
-        else SetCheck(chkScreens, filesOk ? 2 : 0, "Compruebe el orden con «Identificar pantallas».");
+        else SetCheck(chkScreens, filesOk ? 2 : 0, "Centro y subtítulos necesitan salidas distintas. Extienda Windows y reserve el panel.");
         if (ready) {
             if (Math.Abs(duration - subtitlesDuration) < 0.25) SetCheck(chkDuration, 1, "Fondo y subtítulos: " + Stamp(duration) + " cada uno.");
             else SetCheck(chkDuration, 2, "Fondo " + Stamp(duration) + " · Subtítulos " + Stamp(subtitlesDuration) + ". Verifique la alineación.");
@@ -1235,7 +1338,7 @@ sealed partial class Panel {
         SetFlowStep(flowScreens, flowDotScreens, screensOk || (busy && previewSession));
         SetFlowStep(flowRun, flowDotRun, ready);
         if (ready) prepSummary.Text = "2 videos · " + outputs.Count + " salidas · 1 pista de audio";
-        else prepSummary.Text = (bgValid ? 1 : 0) + (subValid ? 1 : 0) + " de 2 videos · " + assigned + " de 3 pantallas · 1 pista de audio";
+        else prepSummary.Text = (bgValid ? 1 : 0) + (subValid ? 1 : 0) + " de 2 videos · " + assigned + " salidas (2 o 3) · 1 pista de audio";
 
         // Salidas vista previa de Preparación
         string l0, l1, l2, f0, f1, f2; int t0, t1, t2;
@@ -1249,9 +1352,18 @@ sealed partial class Panel {
         else outputsSummaryChip.Muted("Sin salidas activas");
 
         // Botones de Preparación
-        prepararBtn.IsEnabled = filesOk;
-        probarBtn.IsEnabled = filesOk;
-        guardarBtn.IsEnabled = true;
+        RefreshActList();
+        prepararBtn.IsEnabled = filesOk && !running;
+        probarBtn.IsEnabled = filesOk && !running;
+        guardarBtn.IsEnabled = candidate == null;
+        bool actsFree = pendingAct == null && probe == null && fallback == null && !recovering && !pendingSeek;
+        if (prepareNextActBtn != null) prepareNextActBtn.IsEnabled = acts.Count > 0 && actsFree && !running;
+        foreach (var b in new[] { editActBtn, removeActBtn, moveUpActBtn, moveDownActBtn, duplicateActBtn })
+            if (b != null) b.IsEnabled = actsFree;
+        if (fitBtn != null) {
+            fitBtn.Visibility = outputs.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            fitBtn.IsEnabled = outputs.Count > 0 && !running;
+        }
 
         // Píldora de cabecera
         if (failure == UiFailure.Disconnected) prepPill.Red("Salida desconectada");
@@ -1272,7 +1384,7 @@ sealed partial class Panel {
             meta.Text = main ? "MP4 H.264 local · o pulse Elegir MP4" : "Un solo video para ambos laterales";
             note.Text = "Aún no hay archivo";
             chip.Clear();
-            card.BorderBrush = Theme.LineStrong; card.Background = Theme.Frozen(8, 12, 17);
+            card.BorderBrush = Theme.LineStrong; card.Background = Theme.Surface;
             name.Foreground = Theme.Muted;
             ((TextBlock)choose.Content).Text = "Elegir";
         } else if (!valid) {
@@ -1293,8 +1405,10 @@ sealed partial class Panel {
                 else meta.Text = "MP4 local verificado";
             } else meta.Text = "MP4 local verificado";
             note.Text = main ? "Archivo local verificado" : "Un reproductor para dos laterales";
-            chip.Aqua("Listo");
-            card.BorderBrush = Theme.Frozen(51, 71, 90); card.Background = Theme.Frozen(18, 27, 38);
+            if (!ready && targetAct != null) {
+                meta.Text = "MP4 seleccionado"; note.Text = "Pendiente de preparación"; chip.Amber("Elegido");
+            } else chip.Aqua("Listo");
+            card.BorderBrush = Theme.LineStrong; card.Background = Theme.Surface3;
             name.Foreground = Theme.Text;
             ((TextBlock)choose.Content).Text = "Cambiar";
         }
@@ -1305,12 +1419,12 @@ sealed partial class Panel {
             string item = Convert.ToString(combo.SelectedItem);
             meta.Text = "Pantalla " + item;
             if (role == 2) chip.Violet("Compartida"); else chip.Aqua(assignedLabel);
-            row.BorderBrush = Theme.Frozen(51, 71, 90);
-            row.Background = Theme.Frozen(14, 21, 30);
+            row.BorderBrush = Theme.LineStrong;
+            row.Background = Theme.Surface;
         } else {
             meta.Text = emptyMeta;
             if (filesOk) chip.Amber("Sin asignar"); else chip.Muted("Sin asignar");
-            row.BorderBrush = Theme.Line; row.Background = Theme.Frozen(8, 12, 17);
+            row.BorderBrush = Theme.Line; row.Background = Theme.Surface;
         }
         if (failure == UiFailure.Disconnected) { row.BorderBrush = Theme.RedBorder; }
         picker.IsEnabled = !busy;
@@ -1346,7 +1460,14 @@ sealed partial class Panel {
         } else {
             StyleBand(2, "EN PAUSA · SALTO SINCRONIZADO DISPONIBLE", "Ambos videos detenidos. ±1 min actualiza las dos ventanas y las vistas previas sin reanudar.");
         }
-        goPrepBtn.Visibility = (clockExists && ready && failure == UiFailure.None) ? Visibility.Collapsed : Visibility.Visible;
+        if (ready && currentAct != null && !running && targetAct != null && (targetAct != currentAct || CurrentIsStale()))
+            StyleBand(2, "PREPARADO: " + currentAct.Name, "Reproducir comprobará y cambiará a " + targetAct.Name + ".");
+        bool activeOutputs = clockExists && ready && failure == UiFailure.None;
+        goPrepBtn.Visibility = activeOutputs ? Visibility.Collapsed : Visibility.Visible;
+        if (adjustBtn != null) {
+            adjustBtn.Visibility = activeOutputs ? Visibility.Visible : Visibility.Collapsed;
+            adjustBtn.IsEnabled = activeOutputs;
+        }
         bandAudioMeta.Text = "Audio: fondo " + (mute.IsChecked == true ? "silenciado" : "activo") + " · 1 pista";
 
         // Píldora de Operación
@@ -1467,7 +1588,7 @@ sealed partial class Panel {
     void StyleOutputCard(Border card, int tone) {
         if (card == null) return;
         card.BorderBrush = tone == 3 ? Theme.RedBorder : Theme.Line;
-        card.Background = tone == 3 ? Theme.Frozen(32, 14, 14) : Theme.Frozen(15, 22, 31);
+        card.Background = tone == 3 ? Theme.Frozen(32, 14, 14) : Theme.Surface;
     }
 
     void ApplyLayout() {
