@@ -18,3 +18,7 @@ Se reprodujo el defecto de ES-013: al seleccionar otro acto, los archivos direct
 - ZIP funcional SHA-256: `2217488f18cd4660f4d85ecd9411e0853f1f4c95614ef2811d102f1f999bbd0f`. ZIP Prisma D SHA-256: `6476390349ff6f8135e6c6d6dcb004754683c19debd9597e324ceaa0daf4be2d`.
 
 **Próximo paso:** repetir el ensayo contractual en escritorio interactivo autorizado, sin cambiar sus criterios, y comprobar la candidata en sala con sus videos, proyectores y audio. Respaldar los ajustes existentes antes de abrir cualquiera de las versiones. No sustituir ES-013; si se requiere regresar, usar su modo directo y verificar ambos nombres antes de reproducir. ES-014 apta únicamente para ensayo, no certificada para función real. Sin publicación de código ni fusión de ramas.
+
+## Publicación autorizada — 26 de diciembre de 2026
+
+Código ES-014 Prisma D publicado como [rama pública codex/es-014](https://github.com/castrorios98/Prisma-Escena-Sync/tree/codex/es-014), commit remoto verificado `9851eea7a42417278edf5b803c81e7713cae1940`. Se cotejaron 22 archivos (código, pruebas y logo) con los blobs de la entrega local `a1870759e0db8f739cad1c886c53dedda3c46eb1`. Base pública ES-004, sin introducir historial local de evidencias, registros, configuraciones ni capturas privadas. La guía e informe públicos son genéricos. No fusionada a main, no versión estable, no ensayo físico ni nueva ejecución. El ZIP portable se entregó de manera privada; no hay Release público del binario. ES-013 permanece intacta.
