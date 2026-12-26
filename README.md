@@ -13,7 +13,7 @@ Reproductor de dos vídeos sincronizados para Windows: fondo central y subtítul
 
 - ES-013: candidata portable local. El ensayo breve histórico pasó; tras un fallo de sincronización en la primera corrida larga se corrigió el seguimiento de los dos vídeos. La prueba sintética de 45:30 posterior pasó, según los registros cotejados. **Candidata para ensayo controlado, NO-GO para función real** hasta verificar físicamente los actos completos, las pantallas y el audio. Conservar el sistema anterior y sus ajustes como respaldo. El código candidato no se ha publicado.
 
-- ES-014: dos candidatas locales (corrección funcional y Prisma D). La selección de actos actualiza Fondo y Subtítulos; Reproducir verifica el par seleccionado. 891 comprobaciones reportadas por candidata, seis huellas de entrega y bundle verificados. El ensayo largo quedó incompleto por un fallo de captura del arnés; **solo para ensayo**, sin certificación para función. Conservar ES-013 como respaldo en modo directo.
+- ES-014: [rama pública de ensayo Prisma D](https://github.com/castrorios98/Prisma-Escena-Sync/tree/codex/es-014); dos paquetes locales (corrección funcional y Prisma D). La selección de actos actualiza Fondo y Subtítulos; Reproducir verifica el par seleccionado. 891 comprobaciones reportadas por candidata, seis huellas de entrega y bundle verificados. El ensayo largo quedó incompleto por un fallo de captura del arnés; **solo para ensayo**, sin certificación para función. Conservar ES-013 como respaldo en modo directo.
 
 ## Experiencia aprobada
 
