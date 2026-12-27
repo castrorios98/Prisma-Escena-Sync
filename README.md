@@ -15,7 +15,7 @@ Reproductor de dos vídeos sincronizados para Windows: fondo central y subtítul
 
 - ES-013: candidata portable local. El ensayo breve histórico pasó; tras un fallo de sincronización en la primera corrida larga se corrigió el seguimiento de los dos vídeos. La prueba sintética de 45:30 posterior pasó, según los registros cotejados. **Candidata para ensayo controlado, NO-GO para función real** hasta verificar físicamente los actos completos, las pantallas y el audio. Conservar el sistema anterior y sus ajustes como respaldo. El código candidato no se ha publicado.
 
-- ES-014: [rama pública de ensayo Prisma D](https://github.com/castrorios98/Prisma-Escena-Sync/tree/codex/es-014); dos paquetes locales (corrección funcional y Prisma D). La selección de actos actualiza Fondo y Subtítulos; Reproducir verifica el par seleccionado. 891 comprobaciones reportadas por candidata, seis huellas de entrega y bundle verificados. El ensayo largo quedó incompleto por un fallo de captura del arnés; **solo para ensayo**, sin certificación para función. Conservar ES-013 como respaldo en modo directo.
+- ES-014: [rama pública de ensayo Prisma D](https://github.com/castrorios98/Prisma-Escena-Sync/tree/codex/es-014); dos paquetes locales (corrección funcional y Prisma D). La selección de actos actualiza Fondo y Subtítulos; Reproducir verifica el par seleccionado. 891 comprobaciones reportadas por candidata, seis huellas de entrega y bundle verificados. El ensayo largo quedó incompleto por un fallo de captura del arnés; aceptada por el equipo operador según informe del propietario del 26 de diciembre a las 19:24 CR, con uso previsto el día 27. Pendiente resultado del evento y ensayo contractual independiente; no certificada universalmente. Conservar ES-013 como respaldo en modo directo.
 
 ## Experiencia aprobada
 
@@ -27,4 +27,4 @@ Reproductor de dos vídeos sincronizados para Windows: fondo central y subtítul
 
 ## Próxima validación
 
-Conservar ES-013 intacta como respaldo y completar la prueba contractual y de sala de ES-014 antes de recomendar la nueva candidata. Proteger la configuración del operador antes de usarla, comprobar las salidas y el audio reales y conservar el programa habitual. Un perfil de ensayo independiente queda pendiente; no confundir el resultado sintético con aprobación de la función. La presentación real requiere validación física de proyectores, audio, encuadre y sincronía. Las entregas candidatas locales no se declaran publicadas, integradas ni certificadas por este registro.
+ES-014 ha sido aprobada por el equipo operador según informa el propietario y se prevé usarla el 27 de diciembre. Mantener intacto el paquete entregado hasta conocer el resultado de la función. Proteger los ajustes, comprobar salidas y sonido reales y conservar ES-013 como respaldo en modo directo. El ensayo contractual largo independiente permanece pendiente. No promover la publicación de ensayo a una versión estable sin la evidencia correspondiente.
