@@ -205,7 +205,7 @@ sealed partial class Panel {
         opPill = new PillView(); opPill.Muted("Sin archivos");
         statusStack.Children.Add(prepPill.Box);
         statusStack.Children.Add(opPill.Box);
-        var ver = Theme.Mono("Candidata ES-014 · pendiente de prueba en sala", 9.5, Theme.Muted);
+        var ver = Theme.Mono("ES-014", 9.5, Theme.Muted);
         ver.Margin = new Thickness(0, 4, 0, 0);
         statusStack.Children.Add(ver);
         grid.Children.Add(statusStack); Grid.SetColumn(statusStack, 2);
