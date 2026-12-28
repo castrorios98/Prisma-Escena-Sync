@@ -175,9 +175,9 @@ sealed partial class Panel {
         brandLogo.Margin = new Thickness(0, 0, 12, 0);
         brand.Children.Add(brandLogo);
         var brandCopy = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        var kicker = Theme.Txt("PRISMA", 9.5, Theme.Aqua, Theme.FontDisplay, FontWeights.SemiBold);
+        var kicker = Theme.Txt("PRISMA", 9.5, Theme.Amber, Theme.FontDisplay, FontWeights.SemiBold);
         var name = new TextBlock { FontFamily = Theme.FontDisplay, FontSize = 21, FontWeight = FontWeights.SemiBold };
-        var n1 = new Run("Escena"); var n2 = new Run("Sync") { Foreground = Theme.Aqua };
+        var n1 = new Run("Escena"); var n2 = new Run("Sync") { Foreground = Theme.Accent };
         name.Inlines.Add(n1); name.Inlines.Add(n2);
         brandCopy.Children.Add(kicker); brandCopy.Children.Add(name);
         brand.Children.Add(brandCopy);
@@ -201,11 +201,11 @@ sealed partial class Panel {
 
         // Estado actual y versión
         var statusStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Right };
-        prepPill = new PillView(); prepPill.Aqua("Montaje preparado");
+        prepPill = new PillView(); prepPill.Ok("Montaje preparado");
         opPill = new PillView(); opPill.Muted("Sin archivos");
         statusStack.Children.Add(prepPill.Box);
         statusStack.Children.Add(opPill.Box);
-        var ver = Theme.Mono("ES-014", 9.5, Theme.Muted);
+        var ver = Theme.Mono("ES-015", 9.5, Theme.Muted);
         ver.Margin = new Thickness(0, 4, 0, 0);
         statusStack.Children.Add(ver);
         grid.Children.Add(statusStack); Grid.SetColumn(statusStack, 2);
@@ -252,8 +252,8 @@ sealed partial class Panel {
     }
     void StyleModeTab(Button b, Path icon, TextBlock title, TextBlock sub, bool active) {
         if (active) {
-            b.Background = Theme.Surface2; b.BorderBrush = Theme.LineStrong;
-            b.Opacity = 1; icon.Stroke = Theme.Aqua; title.Foreground = Theme.White; sub.Foreground = Theme.Text2;
+            b.Background = Theme.Surface2; b.BorderBrush = Theme.Accent;
+            b.Opacity = 1; icon.Stroke = Theme.Accent; title.Foreground = Theme.Text; sub.Foreground = Theme.Text2;
         } else {
             b.Background = Theme.Transparent; b.BorderBrush = Theme.Transparent;
             icon.Stroke = Theme.Muted; title.Foreground = Theme.Muted; sub.Foreground = Theme.Muted;
@@ -461,7 +461,7 @@ sealed partial class Panel {
         var alertIcon = Theme.Icon(IconWarning, 16, Theme.Red);
         alertIcon.Margin = new Thickness(0, 2, 8, 0); alertIcon.VerticalAlignment = VerticalAlignment.Top;
         alertGrid.Children.Add(alertIcon);
-        prepAlertText = Theme.Txt("", 12, Theme.Frozen(255, 212, 207));
+        prepAlertText = Theme.Txt("", 12, Theme.Frozen(255, 201, 203));
         prepAlertText.TextWrapping = TextWrapping.Wrap; prepAlertText.Margin = new Thickness(24, 0, 0, 0);
         alertGrid.Children.Add(prepAlertText); Grid.SetColumn(prepAlertText, 1);
         prepAlert.Child = alertGrid;
@@ -541,7 +541,7 @@ sealed partial class Panel {
     StackPanel BuildSectionHead(string num, string title, string sub, out TextBlock subText) {
         var head = new StackPanel();
         var row = new StackPanel { Orientation = Orientation.Horizontal };
-        var numChip = new ChipView(); numChip.Aqua(num);
+        var numChip = new ChipView(); numChip.Set(num, Theme.Amber, Theme.Line, Theme.Canvas);
         numChip.Box.Padding = new Thickness(6, 2, 6, 2); numChip.Box.Margin = new Thickness(0, 0, 8, 0);
         row.Children.Add(numChip.Box);
         var t = Theme.Txt(title, 17, Theme.Text, Theme.FontDisplay, FontWeights.SemiBold);
@@ -565,7 +565,7 @@ sealed partial class Panel {
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         top.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var role = new StackPanel { Orientation = Orientation.Horizontal };
-        var dot = new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(2), Background = main ? Theme.Aqua : Theme.Violet, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
+        var dot = new Border { Width = 7, Height = 7, CornerRadius = new CornerRadius(2), Background = main ? Theme.Text : Theme.Text2, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center };
         if (!main) dot.CornerRadius = new CornerRadius(4);
         role.Children.Add(dot);
         var roleText = Theme.Txt(main ? "FONDO" : "SUBTÍTULOS", 10, Theme.Text2, Theme.FontUi, FontWeights.SemiBold);
@@ -582,11 +582,11 @@ sealed partial class Panel {
         body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         var icBox = new Border {
             Width = 36, Height = 36, CornerRadius = new CornerRadius(9),
-            Background = main ? Theme.AquaSoft : Theme.VioletSoft,
-            BorderBrush = main ? Theme.AquaBorder : Theme.VioletBorder, BorderThickness = new Thickness(1),
+            Background = Theme.Surface3,
+            BorderBrush = Theme.Line, BorderThickness = new Thickness(1),
             Margin = new Thickness(0, 0, 10, 0)
         };
-        var ic = Theme.Icon(main ? IconFilm : IconSubs, 18, main ? Theme.Aqua : Theme.Violet);
+        var ic = Theme.Icon(main ? IconFilm : IconSubs, 18, main ? Theme.Text : Theme.Text2);
         ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center;
         icBox.Child = ic;
         body.Children.Add(icBox);
@@ -608,7 +608,7 @@ sealed partial class Panel {
         var rightFoot = new StackPanel { Orientation = Orientation.Horizontal };
         chip = new ChipView(); rightFoot.Children.Add(chip.Box);
         choose = new Button {
-            Content = Theme.Txt("Cambiar", 11, Theme.Aqua, Theme.FontUi, FontWeights.SemiBold),
+            Content = Theme.Txt("Cambiar", 11, Theme.Text, Theme.FontUi, FontWeights.SemiBold),
             Background = Theme.Transparent, BorderThickness = new Thickness(0), Padding = new Thickness(6, 2, 2, 2),
             Cursor = Cursors.Hand, Template = Theme.ButtonTemplate(Theme.Transparent, 6), Margin = new Thickness(6, 0, 0, 0)
         };
@@ -677,7 +677,7 @@ sealed partial class Panel {
             Width = 32, Height = 32, CornerRadius = new CornerRadius(8), Background = Theme.Surface3,
             BorderBrush = Theme.Line, BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 10, 0)
         };
-        var ic = Theme.Icon(IconMonitor, 16, subtitle.Contains("subtítulos") ? Theme.Violet : Theme.Text2);
+        var ic = Theme.Icon(IconMonitor, 16, Theme.Text2);
         ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center;
         icBox.Child = ic; grid.Children.Add(icBox);
         var copy = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
@@ -744,8 +744,8 @@ sealed partial class Panel {
             int idx = i;
             string label = (string)combo.Items[i];
             var item = new Button {
-                Content = Theme.Txt(label, 11.5, i == combo.SelectedIndex ? Theme.Aqua : Theme.Text2, Theme.FontUi, i == combo.SelectedIndex ? FontWeights.SemiBold : FontWeights.Normal),
-                Background = i == combo.SelectedIndex ? Theme.AquaSoft : Theme.Transparent,
+                Content = Theme.Txt(label, 11.5, i == combo.SelectedIndex ? Theme.Text : Theme.Text2, Theme.FontUi, i == combo.SelectedIndex ? FontWeights.SemiBold : FontWeights.Normal),
+                Background = i == combo.SelectedIndex ? Theme.AccentSoft : Theme.Transparent,
                 BorderThickness = new Thickness(0), Padding = new Thickness(10, 7, 10, 7), HorizontalContentAlignment = HorizontalAlignment.Left,
                 Cursor = Cursors.Hand, Template = Theme.ButtonTemplate(Theme.Surface2, 7)
             };
@@ -767,7 +767,7 @@ sealed partial class Panel {
             BorderBrush = Theme.Line, BorderThickness = new Thickness(1), Padding = new Thickness(0)
         };
         var inner = new Grid();
-        var tri = Theme.Icon("M12 3 L20 18 H4 Z", 20, Theme.Frozen(43, 58, 73));
+        var tri = Theme.Icon("M12 3 L20 18 H4 Z", 20, Theme.Frozen(63, 65, 71));
         tri.HorizontalAlignment = HorizontalAlignment.Center; tri.VerticalAlignment = VerticalAlignment.Center;
         inner.Children.Add(tri);
         flag = Theme.Mono("", 8, Theme.Muted);
@@ -799,8 +799,8 @@ sealed partial class Panel {
     }
     CheckView BuildCheckRow(string title, string detail) {
         var row = new CheckView();
-        row.IconBox = new Border { Width = 17, Height = 17, CornerRadius = new CornerRadius(9), Background = Theme.AquaSoft, BorderBrush = Theme.AquaBorder, BorderThickness = new Thickness(1) };
-        row.Icon = Theme.Icon(IconCheck, 10, Theme.Aqua, 2.4, false);
+        row.IconBox = new Border { Width = 17, Height = 17, CornerRadius = new CornerRadius(9), Background = Theme.OkSoft, BorderBrush = Theme.OkBorder, BorderThickness = new Thickness(1) };
+        row.Icon = Theme.Icon(IconCheck, 10, Theme.Ok, 2.4, false);
         row.Icon.HorizontalAlignment = HorizontalAlignment.Center; row.Icon.VerticalAlignment = VerticalAlignment.Center;
         row.IconBox.Child = row.Icon;
         row.Title = Theme.Txt(title, 11.5, Theme.Text2, Theme.FontUi, FontWeights.Normal);
@@ -839,12 +839,12 @@ sealed partial class Panel {
         bandGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         bandGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         bandGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        var bandIconBox = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Background = Theme.AquaSoft, BorderBrush = Theme.AquaBorder, BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 11, 0), VerticalAlignment = VerticalAlignment.Center };
-        var bandIcon = Theme.Icon(IconPlay, 16, Theme.Aqua, 1.8, true);
+        var bandIconBox = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Background = Theme.Surface3, BorderBrush = Theme.Line, BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 11, 0), VerticalAlignment = VerticalAlignment.Center };
+        var bandIcon = Theme.Icon(IconPlay, 16, Theme.Text, 1.8, true);
         bandIcon.HorizontalAlignment = HorizontalAlignment.Center; bandIcon.VerticalAlignment = VerticalAlignment.Center;
         bandIconBox.Child = bandIcon; bandGrid.Children.Add(bandIconBox);
         var bandCopy = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        bandTitle = Theme.Txt("EN VIVO", 12.5, Theme.AquaStrong, Theme.FontDisplay, FontWeights.SemiBold);
+        bandTitle = Theme.Txt("EN VIVO", 12.5, Theme.Text, Theme.FontDisplay, FontWeights.SemiBold);
         bandMsg = Theme.Txt("", 11, Theme.Text2); bandMsg.TextWrapping = TextWrapping.Wrap;
         bandCopy.Children.Add(bandTitle); bandCopy.Children.Add(bandMsg);
         bandGrid.Children.Add(bandCopy); Grid.SetColumn(bandCopy, 1);
@@ -884,13 +884,13 @@ sealed partial class Panel {
         previewsHeadGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         previewsHeadGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var phCopy = new StackPanel();
-        previewsTitle = Theme.Txt("VISTAS PREVIAS", 10, Theme.Aqua, Theme.FontMono, FontWeights.SemiBold);
+        previewsTitle = Theme.Txt("VISTAS PREVIAS", 10, Theme.Amber, Theme.FontMono, FontWeights.SemiBold);
         previewsTitle.Text = "VISTAS PREVIAS";
         previewSubText = Theme.Txt("Vista local del reproductor; no confirma lo que muestran los proyectores.", 10, Theme.Muted);
         previewSubText.TextWrapping = TextWrapping.Wrap; previewSubText.Margin = new Thickness(0, 3, 0, 0);
         phCopy.Children.Add(previewsTitle); phCopy.Children.Add(previewSubText);
         previewsHeadGrid.Children.Add(phCopy);
-        var opOnly = new ChipView(); opOnly.Violet("Solo operador"); previewsHeadGrid.Children.Add(opOnly.Box); Grid.SetColumn(opOnly.Box, 1);
+        var opOnly = new ChipView(); opOnly.Neutral("Solo operador"); previewsHeadGrid.Children.Add(opOnly.Box); Grid.SetColumn(opOnly.Box, 1);
         previewStack.Children.Add(previewsHeadGrid);
 
         previewNote = new Border {
@@ -898,14 +898,14 @@ sealed partial class Panel {
             CornerRadius = new CornerRadius(9), Padding = new Thickness(8, 6, 8, 6), Margin = new Thickness(0, 0, 0, 8),
             Visibility = Visibility.Collapsed
         };
-        previewNoteText = Theme.Txt("", 10.5, Theme.Frozen(255, 227, 184)); previewNoteText.TextWrapping = TextWrapping.Wrap;
+        previewNoteText = Theme.Txt("", 10.5, Theme.Frozen(248, 225, 176)); previewNoteText.TextWrapping = TextWrapping.Wrap;
         previewNote.Child = previewNoteText;
         previewStack.Children.Add(previewNote);
 
         pvBgCard = BuildPreviewCard(true, out pvBgScreen, out bgPreviewImage, out pvBgFlag, out pvBgEmpty, out pvBgEmptyTitle, out pvBgEmptyText, out pvBgLoading, out pvBgChip, out pvBgFootSmall);
         pvSubCard = BuildPreviewCard(false, out pvSubScreen, out subPreviewImage, out pvSubFlag, out pvSubEmpty, out pvSubEmptyTitle, out pvSubEmptyText, out pvSubLoading, out pvSubChip, out pvSubFootSmall);
         pvSubEnded = new Border {
-            Background = Theme.Frozen(4, 6, 9), Visibility = Visibility.Collapsed, Child = BuildCenteredMessage("Subtítulos finalizados", "Laterales en negro hasta retroceder antes del final.")
+            Background = Theme.Frozen(17, 18, 20), Visibility = Visibility.Collapsed, Child = BuildCenteredMessage("Subtítulos finalizados", "Laterales en negro hasta retroceder antes del final.")
         };
         Grid.SetRow(pvSubEnded, 0); Grid.SetColumnSpan(pvSubEnded, 3);
         ((Grid)pvSubScreen.Child).Children.Add(pvSubEnded);
@@ -924,31 +924,31 @@ sealed partial class Panel {
         trHead.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         trHead.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         var trHeadCopy = new StackPanel();
-        trHeadCopy.Children.Add(Theme.Txt("TIEMPO COMÚN", 10, Theme.Aqua, Theme.FontMono, FontWeights.SemiBold));
+        trHeadCopy.Children.Add(Theme.Txt("TIEMPO COMÚN", 10, Theme.Amber, Theme.FontMono, FontWeights.SemiBold));
         var trSub = Theme.Txt("Un solo reloj mueve el fondo y el video de subtítulos de ambos laterales.", 11, Theme.Muted);
         trSub.Margin = new Thickness(0, 3, 0, 0); trSub.TextWrapping = TextWrapping.Wrap;
         trHeadCopy.Children.Add(trSub); trHead.Children.Add(trHeadCopy);
         var trChips = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
         chipBg = new ChipView(); chipSub = new ChipView();
-        chipBg.Aqua("Fondos"); chipSub.Violet("Subtítulos ×2");
+        chipBg.Ok("Fondos"); chipSub.Neutral("Subtítulos ×2");
         chipBg.Box.Margin = new Thickness(0, 0, 5, 0);
         trChips.Children.Add(chipBg.Box); trChips.Children.Add(chipSub.Box);
         trHead.Children.Add(trChips); Grid.SetColumn(trChips, 1);
         trStack.Children.Add(trHead);
 
         var timeRow = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 15, 0, 4) };
-        timeHours = Theme.Mono("00", 38, Theme.Frozen(102, 120, 138));
+        timeHours = Theme.Mono("00", 38, Theme.Muted);
         timeHours.VerticalAlignment = VerticalAlignment.Bottom; timeHours.Margin = new Thickness(0, 0, 2, 8);
-        timeClockSep = Theme.Mono(":", 42, Theme.Frozen(61, 78, 96));
+        timeClockSep = Theme.Mono(":", 42, Theme.Muted);
         timeClockSep.VerticalAlignment = VerticalAlignment.Bottom; timeClockSep.Margin = new Thickness(0, 0, 2, 5);
-        timeMain = Theme.Mono("00:00", 104, Theme.White); timeMain.FontWeight = FontWeights.SemiBold;
+        timeMain = Theme.Mono("00:00", 104, Theme.Text); timeMain.FontWeight = FontWeights.SemiBold;
         timeMain.VerticalAlignment = VerticalAlignment.Bottom;
         timeTotal = Theme.Mono("/ 00:00:00", 20, Theme.Muted); timeTotal.VerticalAlignment = VerticalAlignment.Bottom; timeTotal.Margin = new Thickness(8, 0, 0, 12);
         timeRow.Children.Add(timeHours); timeRow.Children.Add(timeClockSep); timeRow.Children.Add(timeMain); timeRow.Children.Add(timeTotal);
         trStack.Children.Add(timeRow);
 
         seek.Template = Theme.SliderTemplate();
-        seek.Height = 26; seek.Margin = new Thickness(0, 4, 0, 0); seek.Foreground = Theme.Aqua;
+        seek.Height = 26; seek.Margin = new Thickness(0, 4, 0, 0); seek.Foreground = Theme.Accent;
         seek.IsMoveToPointEnabled = true; seek.Focusable = true;
         AutomationProperties.SetName(seek, "Avance del montaje");
         trStack.Children.Add(seek);
@@ -1018,21 +1018,21 @@ sealed partial class Panel {
         RenderOptions.SetBitmapScalingMode(image, BitmapScalingMode.LowQuality);
         grid.Children.Add(image);
 
-        empty = new Border { Background = Theme.Frozen(5, 8, 11), Visibility = Visibility.Collapsed };
+        empty = new Border { Background = Theme.Frozen(17, 18, 20), Visibility = Visibility.Collapsed };
         var emptyStack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         emptyTitle = Theme.Txt("Sin archivo", 12, Theme.Text2, Theme.FontUi, FontWeights.SemiBold); emptyTitle.TextAlignment = TextAlignment.Center;
         emptyText = Theme.Txt("Cargue un MP4 en Preparación", 10, Theme.Muted); emptyText.TextAlignment = TextAlignment.Center; emptyText.Margin = new Thickness(0, 2, 0, 0);
         emptyStack.Children.Add(emptyTitle); emptyStack.Children.Add(emptyText);
         empty.Child = emptyStack; grid.Children.Add(empty);
 
-        loading = new Border { Background = Theme.Frozen(5, 8, 11), Visibility = Visibility.Collapsed, Child = BuildCenteredMessage("Cargando video…", "Esperando al reproductor local") };
+        loading = new Border { Background = Theme.Frozen(17, 18, 20), Visibility = Visibility.Collapsed, Child = BuildCenteredMessage("Cargando video…", "Esperando al reproductor local") };
         grid.Children.Add(loading);
 
         flag = new Border {
-            Background = Theme.Amber, BorderBrush = Theme.Frozen(255, 224, 176), BorderThickness = new Thickness(1),
+            Background = Theme.Amber, BorderBrush = Theme.Frozen(247, 212, 138), BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(4), Padding = new Thickness(5, 2, 5, 2), HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 6, 6, 0), Visibility = Visibility.Collapsed,
-            Child = Theme.Mono("SALIDA OCULTA", 8, Theme.Frozen(42, 8, 5)) 
+            Child = Theme.Mono("SALIDA OCULTA", 8, Theme.Canvas) 
         };
         grid.Children.Add(flag);
         screen.Child = grid;
@@ -1045,7 +1045,7 @@ sealed partial class Panel {
         var name = Theme.Txt(main ? "Fondos (centro)" : "Subtítulos (laterales 1 y 2)", 11.5, Theme.Text, Theme.FontUi, FontWeights.SemiBold);
         name.TextWrapping = TextWrapping.Wrap;
         foot.Children.Add(name);
-        chip = new ChipView(); chip.Aqua("Reproduciendo");
+        chip = new ChipView(); chip.Ok("Reproduciendo");
         foot.Children.Add(chip.Box); Grid.SetColumn(chip.Box, 1);
         footSmall = Theme.Txt(main ? "Un reproductor · pantalla central" : "Un reproductor · misma señal en ambos laterales", 9.5, Theme.Muted);
         footSmall.TextWrapping = TextWrapping.Wrap; footSmall.Margin = new Thickness(0, 3, 0, 0);
@@ -1059,7 +1059,7 @@ sealed partial class Panel {
         var t = Theme.Txt(title, 12, Theme.Text2, Theme.FontUi, FontWeights.SemiBold); t.TextAlignment = TextAlignment.Center;
         var d = Theme.Txt(detail, 10, Theme.Muted); d.TextAlignment = TextAlignment.Center; d.Margin = new Thickness(0, 3, 0, 0); d.TextWrapping = TextWrapping.Wrap;
         sp.Children.Add(t); sp.Children.Add(d);
-        return new Border { Child = sp, Background = Theme.Frozen(5, 8, 11) };
+        return new Border { Child = sp, Background = Theme.Frozen(17, 18, 20) };
     }
 
     Button BuildTransportIconButton(string label, string icon, double width) {
@@ -1068,7 +1068,7 @@ sealed partial class Panel {
         var t = Theme.Txt(label, 9.5, Theme.Muted); t.HorizontalAlignment = HorizontalAlignment.Center; t.Margin = new Thickness(0, 3, 0, 0);
         content.Children.Add(ic); content.Children.Add(t);
         var b = new Button {
-            Content = content, Width = width, Height = 62, Background = Theme.Frozen(23, 35, 48), BorderBrush = Theme.LineStrong,
+            Content = content, Width = width, Height = 62, Background = Theme.Surface2, BorderBrush = Theme.LineStrong,
             BorderThickness = new Thickness(1), Padding = new Thickness(4), Cursor = Cursors.Hand,
             Template = Theme.ButtonTemplate(Theme.ButtonHover, 12), ToolTip = "Volver al inicio de ambos videos"
         };
@@ -1084,7 +1084,7 @@ sealed partial class Panel {
         var s = Theme.Txt(sub, 9.5, Theme.Muted); s.HorizontalAlignment = HorizontalAlignment.Center; s.Margin = new Thickness(0, 2, 0, 0);
         content.Children.Add(row); content.Children.Add(s);
         var b = new Button {
-            Content = content, Width = width, Height = 62, Background = Theme.Frozen(23, 35, 48), BorderBrush = Theme.LineStrong,
+            Content = content, Width = width, Height = 62, Background = Theme.Surface2, BorderBrush = Theme.LineStrong,
             BorderThickness = new Thickness(1), Padding = new Thickness(6), Cursor = Cursors.Hand,
             Template = Theme.ButtonTemplate(Theme.ButtonHover, 12), ToolTip = "Mueve ambos videos un minuto"
         };
@@ -1093,11 +1093,11 @@ sealed partial class Panel {
     }
     Button BuildTransportPrimary(string label, string icon) {
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center };
-        var ic = Theme.Icon(icon, 22, Theme.AquaInk, 0, true); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 10, 0);
-        var t = Theme.Txt(label, 18, Theme.AquaInk, Theme.FontDisplay, FontWeights.SemiBold); t.VerticalAlignment = VerticalAlignment.Center;
+        var ic = Theme.Icon(icon, 22, Theme.AccentInk, 0, true); ic.VerticalAlignment = VerticalAlignment.Center; ic.Margin = new Thickness(0, 0, 10, 0);
+        var t = Theme.Txt(label, 18, Theme.AccentInk, Theme.FontDisplay, FontWeights.SemiBold); t.VerticalAlignment = VerticalAlignment.Center;
         row.Children.Add(ic); row.Children.Add(t);
         var b = new Button {
-            Content = row, Width = 204, Height = 70, Background = Theme.PrimaryBrush, BorderBrush = Theme.AquaStrong,
+            Content = row, Width = 204, Height = 70, Background = Theme.PrimaryBrush, BorderBrush = Theme.Accent,
             BorderThickness = new Thickness(1), Padding = new Thickness(8), Cursor = Cursors.Hand,
             Template = Theme.ButtonTemplate(Theme.PrimaryHoverBrush, 14)
         };
@@ -1106,15 +1106,15 @@ sealed partial class Panel {
     }
     Button BuildTransportBlack() {
         var content = new StackPanel { HorizontalAlignment = HorizontalAlignment.Center };
-        var ic = Theme.Icon(IconEyeOff, 19, Theme.Frozen(255, 185, 178)); ic.HorizontalAlignment = HorizontalAlignment.Center;
+        var ic = blackIcon = Theme.Icon(IconEyeOff, 19, Theme.Amber); ic.HorizontalAlignment = HorizontalAlignment.Center;
         var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 3, 0, 0) };
-        blackLabel = Theme.Txt("Negro", 12.5, Theme.Frozen(255, 185, 178), Theme.FontUi, FontWeights.SemiBold);
-        var s = Theme.Txt("Oculta sin pausar", 9.5, Theme.Muted); s.HorizontalAlignment = HorizontalAlignment.Center;
+        blackLabel = Theme.Txt("Negro", 12.5, Theme.Text, Theme.FontUi, FontWeights.SemiBold);
+        var s = blackSub = Theme.Txt("Oculta sin pausar", 9.5, Theme.Muted); s.HorizontalAlignment = HorizontalAlignment.Center;
         content.Children.Add(ic); content.Children.Add(row); row.Children.Add(blackLabel); content.Children.Add(s);
         var b = new Button {
-            Content = content, Width = 138, Height = 62, Background = Theme.RedSoft, BorderBrush = Theme.RedBorder,
+            Content = content, Width = 138, Height = 62, Background = Theme.Surface2, BorderBrush = Theme.AmberBorder,
             BorderThickness = new Thickness(1), Padding = new Thickness(6), Cursor = Cursors.Hand,
-            Template = Theme.ButtonTemplate(Theme.Frozen(48, 22, 22), 12), ToolTip = "Oculta la imagen sin pausar ni silenciar"
+            Template = blackIdleTemplate = Theme.ButtonTemplate(Theme.ButtonHover, 12), ToolTip = "Oculta la imagen sin pausar ni silenciar"
         };
         b.Tag = "black";
         AutomationProperties.SetName(b, "Negro");
@@ -1129,7 +1129,7 @@ sealed partial class Panel {
         var b = new Button {
             Content = content, Width = 148, Height = 62, Background = Theme.Transparent, BorderBrush = Theme.Line,
             BorderThickness = new Thickness(1), Padding = new Thickness(6), Cursor = Cursors.Hand,
-            Template = Theme.ButtonTemplate(Theme.Frozen(30, 42, 56), 12), ToolTip = "Cierra las salidas y detiene el montaje"
+            Template = Theme.ButtonTemplate(Theme.ButtonHover, 12), ToolTip = "Cierra las salidas y detiene el montaje"
         };
         AutomationProperties.SetName(b, "Detener salidas");
         return b;
@@ -1145,10 +1145,10 @@ sealed partial class Panel {
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        accent = new Border { Width = 3, CornerRadius = new CornerRadius(2), Background = side ? Theme.Violet : Theme.Aqua, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Stretch };
+        accent = new Border { Width = 3, CornerRadius = new CornerRadius(2), Background = Theme.LineStrong, Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Stretch };
         grid.Children.Add(accent);
         var icBox = new Border { Width = 34, Height = 34, CornerRadius = new CornerRadius(9), Background = Theme.Surface3, BorderBrush = Theme.Line, BorderThickness = new Thickness(1), Margin = new Thickness(0, 0, 10, 0) };
-        var ic = Theme.Icon(IconMonitor, 17, side ? Theme.Violet : Theme.Aqua); ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center; icBox.Child = ic;
+        var ic = Theme.Icon(IconMonitor, 17, Theme.Text2); ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center; icBox.Child = ic;
         grid.Children.Add(icBox); Grid.SetColumn(icBox, 1);
         var copy = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         copy.Children.Add(Theme.Txt(title, 12.5, Theme.Text, Theme.FontUi, FontWeights.SemiBold));
@@ -1160,7 +1160,10 @@ sealed partial class Panel {
         card.Child = grid;
         return card;
     }
-    TextBlock blackLabel;
+    TextBlock blackLabel, blackSub;
+    Path blackIcon;
+    ControlTemplate blackIdleTemplate;
+    readonly ControlTemplate blackActiveTemplate = Theme.ButtonTemplate(Theme.Frozen(245, 196, 95), 12);
 
     bool IsLocalMp4(string input) {
         if (string.IsNullOrEmpty(input)) return false;
@@ -1217,25 +1220,25 @@ sealed partial class Panel {
         label = uiStarted ? "En pausa" : "Lista · en negro"; tone = 2; flag = "EN PAUSA";
     }
     void ApplyTone(ChipView chip, string text, int tone) {
-        if (tone == 1) chip.Aqua(text);
+        if (tone == 1) chip.Ok(text);
         else if (tone == 2) chip.Amber(text);
         else if (tone == 3) chip.Red(text);
-        else if (tone == 4) chip.Violet(text);
+        else if (tone == 4) chip.Neutral(text);
         else chip.Muted(text);
     }
     Brush ToneBrush(int tone) {
-        if (tone == 1) return Theme.Aqua;
+        if (tone == 1) return Theme.Ok;
         if (tone == 2) return Theme.Amber;
         if (tone == 3) return Theme.Red;
-        if (tone == 4) return Theme.Violet;
+        if (tone == 4) return Theme.Text2;
         return Theme.LineStrong;
     }
     void SetCheck(CheckView row, int state, string detail) {
         if (row == null) return;
         row.Detail.Text = detail;
         if (state == 1) {
-            row.Icon.Data = Geometry.Parse(IconCheck); row.Icon.Stroke = Theme.Aqua; row.Icon.StrokeThickness = 2.4;
-            row.IconBox.Background = Theme.AquaSoft; row.IconBox.BorderBrush = Theme.AquaBorder;
+            row.Icon.Data = Geometry.Parse(IconCheck); row.Icon.Stroke = Theme.Ok; row.Icon.StrokeThickness = 2.4;
+            row.IconBox.Background = Theme.OkSoft; row.IconBox.BorderBrush = Theme.OkBorder;
             row.Title.Foreground = Theme.Text2;
         } else if (state == 2) {
             row.Icon.Data = Geometry.Parse("M5 12 H19"); row.Icon.Stroke = Theme.Amber; row.Icon.StrokeThickness = 2.2;
@@ -1254,23 +1257,23 @@ sealed partial class Panel {
     void SetFlowStep(TextBlock label, Border dot, bool done) {
         if (label == null || dot == null) return;
         label.Foreground = done ? Theme.Text2 : Theme.Muted;
-        dot.Background = done ? Theme.AquaSoft : Theme.Surface3;
-        dot.BorderBrush = done ? Theme.AquaBorder : Theme.Line;
+        dot.Background = done ? Theme.OkSoft : Theme.Surface3;
+        dot.BorderBrush = done ? Theme.OkBorder : Theme.Line;
         var num = dot.Child as TextBlock;
-        if (num != null) num.Foreground = done ? Theme.Aqua : Theme.Muted;
+        if (num != null) num.Foreground = done ? Theme.Ok : Theme.Muted;
     }
     void SetPrepTile(Border tile, TextBlock flag, TextBlock state, string flagText, string stateText, int tone) {
         if (tile == null) return;
         flag.Text = flagText;
         flag.Foreground = tone == 0 ? Theme.Muted : ToneBrush(tone);
         state.Text = stateText;
-        tile.BorderBrush = tone == 0 ? Theme.Line : (tone == 1 ? Theme.AquaBorder : tone == 2 ? Theme.AmberBorder : Theme.RedBorder);
-        tile.Background = tone == 3 ? Theme.Frozen(23, 9, 7) : Theme.Frozen(3, 5, 7);
+        tile.BorderBrush = tone == 0 ? Theme.Line : (tone == 1 ? Theme.OkBorder : tone == 2 ? Theme.AmberBorder : Theme.RedBorder);
+        tile.Background = tone == 3 ? Theme.Frozen(42, 26, 28) : Theme.Frozen(3, 5, 7);
     }
     void StyleBand(int tone, string title, string msg) {
-        opBand.Background = tone == 1 ? Theme.AquaSoft : tone == 2 ? Theme.AmberSoft : tone == 3 ? Theme.RedSoft : Theme.Surface;
-        opBand.BorderBrush = tone == 1 ? Theme.AquaBorder : tone == 2 ? Theme.AmberBorder : tone == 3 ? Theme.RedBorder : Theme.Line;
-        bandTitle.Foreground = tone == 1 ? Theme.AquaStrong : tone == 2 ? Theme.Frozen(255, 215, 157) : tone == 3 ? Theme.Frozen(255, 181, 174) : Theme.Text2;
+        opBand.Background = tone == 1 ? Theme.OkSoft : tone == 2 ? Theme.AmberSoft : tone == 3 ? Theme.RedSoft : Theme.Surface;
+        opBand.BorderBrush = tone == 1 ? Theme.OkBorder : tone == 2 ? Theme.AmberBorder : tone == 3 ? Theme.RedBorder : Theme.Line;
+        bandTitle.Foreground = tone == 1 ? Theme.OkStrong : tone == 2 ? Theme.Frozen(247, 212, 138) : tone == 3 ? Theme.Frozen(255, 192, 194) : Theme.Text2;
         bandTitle.Text = title;
         bandMsg.Text = msg ?? "";
     }
@@ -1370,7 +1373,7 @@ sealed partial class Panel {
         else if (failure == UiFailure.Setup) prepPill.Red("Revisar preparación");
         else if (failure == UiFailure.File) prepPill.Red("Error de archivo");
         else if (failure == UiFailure.OutputClosed) prepPill.Amber("Salida cerrada");
-        else if (ready) prepPill.Aqua("Montaje preparado");
+        else if (ready) prepPill.Ok("Montaje preparado");
         else if (busy) prepPill.Amber("Preparando videos");
         else if (filesOk) prepPill.Amber(screensOk ? "Listo para preparar" : "Videos cargados");
         else prepPill.Amber("Esperando archivos");
@@ -1392,7 +1395,7 @@ sealed partial class Panel {
             meta.Text = "Archivo no válido o inexistente";
             note.Text = "Seleccione un MP4 local";
             chip.Red("Revisar");
-            card.BorderBrush = Theme.RedBorder; card.Background = Theme.Frozen(28, 15, 15);
+            card.BorderBrush = Theme.RedBorder; card.Background = Theme.Frozen(58, 37, 40);
             name.Foreground = Theme.Text;
             ((TextBlock)choose.Content).Text = "Cambiar";
         } else {
@@ -1407,7 +1410,7 @@ sealed partial class Panel {
             note.Text = main ? "Archivo local verificado" : "Un reproductor para dos laterales";
             if (!ready && targetAct != null) {
                 meta.Text = "MP4 seleccionado"; note.Text = "Pendiente de preparación"; chip.Amber("Elegido");
-            } else chip.Aqua("Listo");
+            } else chip.Ok("Listo");
             card.BorderBrush = Theme.LineStrong; card.Background = Theme.Surface3;
             name.Foreground = Theme.Text;
             ((TextBlock)choose.Content).Text = "Cambiar";
@@ -1418,7 +1421,7 @@ sealed partial class Panel {
         if (combo.SelectedIndex > 0 && combo.SelectedItem != null) {
             string item = Convert.ToString(combo.SelectedItem);
             meta.Text = "Pantalla " + item;
-            if (role == 2) chip.Violet("Compartida"); else chip.Aqua(assignedLabel);
+            if (role == 2) chip.Neutral("Compartida"); else chip.Ok(assignedLabel);
             row.BorderBrush = Theme.LineStrong;
             row.Background = Theme.Surface;
         } else {
@@ -1479,9 +1482,9 @@ sealed partial class Panel {
             else opPill.Muted("Sin archivos");
         } else if (!ready) opPill.Amber("Preparando videos");
         else if (running && isBlack) opPill.Amber("Negro activo");
-        else if (running) opPill.Aqua("En vivo · reproduciendo");
+        else if (running) opPill.Ok("En vivo · reproduciendo");
         else if (atEnd) opPill.Amber("Fin del video");
-        else if (!uiStarted) opPill.Aqua("Preparado");
+        else if (!uiStarted) opPill.Ok("Preparado");
         else if (isBlack) opPill.Amber("Negro activo");
         else opPill.Amber("En pausa");
 
@@ -1491,12 +1494,12 @@ sealed partial class Panel {
         else {
             if (subEnded) chipSub.Amber("Subtítulos finalizados");
             else if (isBlack) chipSub.Amber("Subtítulos ×2 · oculto");
-            else if (running) chipSub.Violet("Subtítulos ×2 · en vivo");
+            else if (running) chipSub.Ok("Subtítulos ×2 · en vivo");
             else chipSub.Amber("Subtítulos ×2 · en pausa");
             if (atEnd) chipBg.Amber("Fondos · finalizado");
             else if (isBlack) chipBg.Amber("Fondos · oculto");
-            else if (running) chipBg.Aqua("Fondos · en vivo");
-            else if (!uiStarted) chipBg.Aqua("Fondos · listo");
+            else if (running) chipBg.Ok("Fondos · en vivo");
+            else if (!uiStarted) chipBg.Ok("Fondos · listo");
             else chipBg.Amber("Fondos · en pausa");
         }
 
@@ -1526,24 +1529,24 @@ sealed partial class Panel {
         if (clockExists && atEnd) {
             previewNote.Visibility = Visibility.Visible;
             previewNote.Background = Theme.AmberSoft; previewNote.BorderBrush = Theme.AmberBorder;
-            previewNoteText.Foreground = Theme.Frozen(255, 227, 184);
+            previewNoteText.Foreground = Theme.Frozen(248, 225, 176);
             previewNoteText.Text = "FIN DEL VIDEO DE FONDOS · las salidas quedan en negro. Use Inicio o retroceda para volver a mostrarlas.";
         } else if (clockExists && isBlack) {
             previewNote.Visibility = Visibility.Visible;
             previewNote.Background = Theme.AmberSoft; previewNote.BorderBrush = Theme.AmberBorder;
-            previewNoteText.Foreground = Theme.Frozen(255, 227, 184);
+            previewNoteText.Foreground = Theme.Frozen(248, 225, 176);
             previewNoteText.Text = !uiStarted
                 ? "SALIDAS EN NEGRO HASTA REPRODUCIR · las vistas previas locales ya están disponibles para el operador. Reproducir revela las salidas."
                 : "SALIDAS FÍSICAS EN NEGRO · ocultas en los proyectores. Las vistas previas locales siguen visibles para el operador. Reproducir/Reanudar también revela las salidas.";
         } else if (failure != UiFailure.None) {
             previewNote.Visibility = Visibility.Visible;
             previewNote.Background = Theme.RedSoft; previewNote.BorderBrush = Theme.RedBorder;
-            previewNoteText.Foreground = Theme.Frozen(255, 201, 195);
+            previewNoteText.Foreground = Theme.Frozen(255, 201, 203);
             previewNoteText.Text = "Sin vista previa: " + (!string.IsNullOrEmpty(failureMessage) ? failureMessage : "salidas cerradas.");
         } else if (loading) {
             previewNote.Visibility = Visibility.Visible;
             previewNote.Background = Theme.AmberSoft; previewNote.BorderBrush = Theme.AmberBorder;
-            previewNoteText.Foreground = Theme.Frozen(255, 227, 184);
+            previewNoteText.Foreground = Theme.Frozen(248, 225, 176);
             previewNoteText.Text = "Cargando ambos videos en el reproductor local…";
         } else previewNote.Visibility = Visibility.Collapsed;
 
@@ -1554,13 +1557,17 @@ sealed partial class Panel {
         blackVisual.IsEnabled = ready;
         stopBtn.IsEnabled = clockExists;
         if (ready && isBlack) {
-            blackVisual.Background = Theme.BlackActiveBrush; blackVisual.BorderBrush = Theme.Frozen(255, 176, 168);
-            blackLabel.Text = "Quitar negro"; blackLabel.Foreground = Theme.Frozen(42, 8, 5);
+            blackVisual.Template = blackActiveTemplate;
+            blackVisual.Background = Theme.BlackActiveBrush; blackVisual.BorderBrush = Theme.Frozen(247, 212, 138);
+            blackIcon.Stroke = blackSub.Foreground = Theme.Canvas;
+            blackLabel.Text = "Quitar negro"; blackLabel.Foreground = Theme.Canvas;
             blackVisual.ToolTip = "Quitar negro (Reproducir/Reanudar también revela las salidas)";
             AutomationProperties.SetName(blackVisual, "Quitar negro");
         } else {
-            blackVisual.Background = Theme.RedSoft; blackVisual.BorderBrush = Theme.RedBorder;
-            blackLabel.Text = "Negro"; blackLabel.Foreground = Theme.Frozen(255, 185, 178);
+            blackVisual.Template = blackIdleTemplate;
+            blackVisual.Background = Theme.Surface2; blackVisual.BorderBrush = Theme.AmberBorder;
+            blackIcon.Stroke = Theme.Amber; blackSub.Foreground = Theme.Muted;
+            blackLabel.Text = "Negro"; blackLabel.Foreground = Theme.Text;
             blackVisual.ToolTip = "Oculta la imagen sin pausar ni silenciar";
             AutomationProperties.SetName(blackVisual, "Negro");
         }
@@ -1573,9 +1580,9 @@ sealed partial class Panel {
         string lc, ls1, ls2, fc, fs1, fs2; int tc, ts1, ts2;
         OutputState(0, out lc, out tc, out fc); OutputState(1, out ls1, out ts1, out fs1); OutputState(2, out ls2, out ts2, out fs2);
         ApplyTone(outChipCenter, lc, tc); ApplyTone(outChipSide1, ls1, ts1); ApplyTone(outChipSide2, ls2, ts2);
-        outAccentCenter.Background = tc == 3 ? Theme.Red : (tc == 0 ? Theme.LineStrong : Theme.Aqua);
-        outAccentSide1.Background = ts1 == 3 ? Theme.Red : (ts1 == 0 ? Theme.LineStrong : Theme.Violet);
-        outAccentSide2.Background = ts2 == 3 ? Theme.Red : (ts2 == 0 ? Theme.LineStrong : Theme.Violet);
+        outAccentCenter.Background = ToneBrush(tc);
+        outAccentSide1.Background = ToneBrush(ts1);
+        outAccentSide2.Background = ToneBrush(ts2);
         StyleOutputCard(outCardCenter, tc); StyleOutputCard(outCardSide1, ts1); StyleOutputCard(outCardSide2, ts2);
     }
 
@@ -1588,7 +1595,7 @@ sealed partial class Panel {
     void StyleOutputCard(Border card, int tone) {
         if (card == null) return;
         card.BorderBrush = tone == 3 ? Theme.RedBorder : Theme.Line;
-        card.Background = tone == 3 ? Theme.Frozen(32, 14, 14) : Theme.Surface;
+        card.Background = tone == 3 ? Theme.Frozen(58, 37, 40) : Theme.Surface;
     }
 
     void ApplyLayout() {

@@ -59,7 +59,7 @@ struct Frame {
             if (guides) {
                 double t = Math.Min(Math.Min(r.Width,r.Height)/12,Math.Max(2,Width/500.0));
                 r.Inflate(-t,-t);
-                d.DrawRectangle(null,new Pen(Theme.Aqua,t),r);
+                d.DrawRectangle(null,new Pen(Theme.Text,t),r);
                 var p = new Pen(Brushes.Orange,2*t);
                 double l = Math.Min(r.Width,r.Height)*.12;
                 foreach (int x in new[]{-1,1}) foreach(int y in new[]{-1,1}) {
@@ -244,7 +244,7 @@ sealed partial class Panel {
         var pane=new StackPanel { Margin=new Thickness(20) };
         var w=Dialog("Reemplazar videos",pane);
         var paths=new[]{background.Text,subtitles.Text};
-        pane.Children.Add(new TextBlock { Text="Nuevo acto · se conservan las pantallas y los ajustes",Foreground=Theme.Aqua });
+        pane.Children.Add(new TextBlock { Text="Nuevo acto · se conservan las pantallas y los ajustes",Foreground=Theme.Amber });
         for(int i=0;i<2;i++) {
             int k=i;
             var label=new TextBlock { Foreground=Theme.Text, Text=paths[i], TextTrimming=TextTrimming.CharacterEllipsis, Margin=new Thickness(4) };
@@ -485,7 +485,7 @@ sealed partial class Panel {
         pane.Children.Add(new TextBlock { Foreground=Theme.Text2,TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,6,0,6),
             Text=outputs.Count==2 ? "Con splitter ambos proyectores comparten ajuste. Para separarlos use salidas independientes o ajuste cada proyector físicamente." : "Ajuste independiente por pantalla. El video conserva su proporción." });
         pane.Children.Add(sample);
-        var info=new TextBlock { Foreground=Theme.Aqua,Margin=new Thickness(0,6,0,6) };
+        var info=new TextBlock { Foreground=Theme.Text2,Margin=new Thickness(0,6,0,6) };
         pane.Children.Add(info);
         int index=0;
         bool updating=false;

@@ -491,7 +491,7 @@ sealed partial class Panel : Window {
         try {
             for (int i = 0; i < screens.Length; i++) {
                 var output = new Output(null, "Identificar pantalla", false);
-                output.Content = new Border { Background = new SolidColorBrush(Color.FromRgb(15, 36, 55)), Child =
+                output.Content = new Border { Background = Theme.Canvas, Child =
                     new TextBlock { Text = "Pantalla " + (i + 1), FontSize = 120, Foreground = Brushes.White,
                         HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } };
                 ids.Add(output);

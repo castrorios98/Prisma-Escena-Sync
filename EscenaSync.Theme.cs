@@ -8,35 +8,34 @@ using System.Windows.Markup;
 using System.Windows.Automation;
 
 static class Theme {
-    public static readonly SolidColorBrush Canvas = Frozen(19, 25, 35);
-    public static readonly SolidColorBrush Surface = Frozen(24, 35, 50);
-    public static readonly SolidColorBrush Surface2 = Frozen(32, 42, 57);
-    public static readonly SolidColorBrush Surface3 = Frozen(38, 51, 69);
-    public static readonly SolidColorBrush Line = Frozen(72, 87, 109);
-    public static readonly SolidColorBrush LineStrong = Frozen(91, 109, 134);
-    public static readonly SolidColorBrush Text = Frozen(242, 246, 255);
-    public static readonly SolidColorBrush Text2 = Frozen(211, 224, 242);
-    public static readonly SolidColorBrush Muted = Frozen(169, 188, 210);
-    public static readonly SolidColorBrush Aqua = Frozen(156, 216, 241);
-    public static readonly SolidColorBrush AquaStrong = Frozen(200, 232, 255);
-    public static readonly SolidColorBrush AquaInk = Frozen(16, 28, 51);
-    public static readonly SolidColorBrush Amber = Frozen(242, 182, 94);
-    public static readonly SolidColorBrush Red = Frozen(255, 111, 98);
-    public static readonly SolidColorBrush Violet = Frozen(179, 166, 255);
+    public static readonly SolidColorBrush Canvas = Frozen(30, 31, 34);
+    public static readonly SolidColorBrush Surface = Frozen(43, 45, 49);
+    public static readonly SolidColorBrush Surface2 = Frozen(49, 51, 56);
+    public static readonly SolidColorBrush Surface3 = Frozen(56, 58, 64);
+    public static readonly SolidColorBrush Line = Frozen(63, 65, 71);
+    public static readonly SolidColorBrush LineStrong = Frozen(128, 132, 142);
+    public static readonly SolidColorBrush Text = Frozen(242, 243, 245);
+    public static readonly SolidColorBrush Text2 = Frozen(181, 186, 193);
+    public static readonly SolidColorBrush Muted = Frozen(173, 179, 187);
+    public static readonly SolidColorBrush Ok = Frozen(79, 203, 134);      // estado correcto (texto)
+    public static readonly SolidColorBrush Accent = Frozen(121, 131, 245);  // acción principal y selección activa
+    public static readonly SolidColorBrush OkStrong = Frozen(166, 232, 196);
+    public static readonly SolidColorBrush AccentInk = Frozen(255, 255, 255);
+    public static readonly SolidColorBrush Amber = Frozen(240, 178, 50);
+    public static readonly SolidColorBrush Red = Frozen(255, 154, 156);
     public static readonly SolidColorBrush DarkText = Frozen(7, 18, 24);
     public static readonly SolidColorBrush White = Brushes.White;
     public static readonly SolidColorBrush Transparent = Brushes.Transparent;
     public static readonly SolidColorBrush BlackOverlay = Frozen(3, 5, 7);
 
-    public static readonly SolidColorBrush AquaSoft = FrozenAlpha(28, 156, 216, 241);
-    public static readonly SolidColorBrush AquaBorder = FrozenAlpha(90, 156, 216, 241);
-    public static readonly SolidColorBrush AmberSoft = FrozenAlpha(30, 242, 182, 94);
-    public static readonly SolidColorBrush AmberBorder = FrozenAlpha(92, 242, 182, 94);
-    public static readonly SolidColorBrush RedSoft = FrozenAlpha(30, 255, 111, 98);
-    public static readonly SolidColorBrush RedBorder = FrozenAlpha(105, 255, 111, 98);
-    public static readonly SolidColorBrush VioletSoft = FrozenAlpha(24, 179, 166, 255);
-    public static readonly SolidColorBrush VioletBorder = FrozenAlpha(80, 179, 166, 255);
-    public static readonly SolidColorBrush ButtonHover = Frozen(46, 63, 84);
+    public static readonly SolidColorBrush OkSoft = FrozenAlpha(41, 35, 165, 90);
+    public static readonly SolidColorBrush OkBorder = FrozenAlpha(150, 35, 165, 90);
+    public static readonly SolidColorBrush AmberSoft = FrozenAlpha(41, 240, 178, 50);
+    public static readonly SolidColorBrush AmberBorder = FrozenAlpha(120, 240, 178, 50);
+    public static readonly SolidColorBrush RedSoft = FrozenAlpha(41, 242, 63, 67);
+    public static readonly SolidColorBrush RedBorder = FrozenAlpha(210, 242, 63, 67);
+    public static readonly SolidColorBrush AccentSoft = FrozenAlpha(56, 88, 101, 242);
+    public static readonly SolidColorBrush ButtonHover = Frozen(64, 66, 73);
 
     public static readonly LinearGradientBrush CardBrush = CardGradient();
     public static readonly LinearGradientBrush TransportBrush = TransportGradient();
@@ -60,31 +59,31 @@ static class Theme {
         return b2;
     }
     static LinearGradientBrush CardGradient() {
-        var g = new LinearGradientBrush(Color.FromRgb(40, 55, 75), Color.FromRgb(29, 39, 55), 90);
+        var g = new LinearGradientBrush(Color.FromRgb(43, 45, 49), Color.FromRgb(43, 45, 49), 90);
         g.Freeze(); return g;
     }
     static LinearGradientBrush TransportGradient() {
         var g = new LinearGradientBrush();
         g.StartPoint = new Point(0, 0); g.EndPoint = new Point(0, 1);
-        g.GradientStops.Add(new GradientStop(Color.FromRgb(35, 50, 69), 0));
-        g.GradientStops.Add(new GradientStop(Color.FromRgb(26, 38, 54), 0.58));
-        g.GradientStops.Add(new GradientStop(Color.FromRgb(20, 31, 45), 1));
+        g.GradientStops.Add(new GradientStop(Color.FromRgb(49, 51, 56), 0));
+        g.GradientStops.Add(new GradientStop(Color.FromRgb(46, 48, 53), 0.58));
+        g.GradientStops.Add(new GradientStop(Color.FromRgb(43, 45, 49), 1));
         g.Freeze(); return g;
     }
     static LinearGradientBrush PreviewGradient() {
-        var g = new LinearGradientBrush(Color.FromRgb(31, 43, 61), Color.FromRgb(21, 30, 43), 90);
+        var g = new LinearGradientBrush(Color.FromRgb(43, 45, 49), Color.FromRgb(43, 45, 49), 90);
         g.Freeze(); return g;
     }
     static LinearGradientBrush PrimaryGradient() {
-        var g = new LinearGradientBrush(Color.FromRgb(156, 216, 241), Color.FromRgb(187, 181, 244), 22);
+        var g = new LinearGradientBrush(Color.FromRgb(71, 82, 196), Color.FromRgb(71, 82, 196), 22);
         g.Freeze(); return g;
     }
     static LinearGradientBrush PrimaryHoverGradient() {
-        var g = new LinearGradientBrush(Color.FromRgb(188, 235, 255), Color.FromRgb(211, 207, 255), 22);
+        var g = new LinearGradientBrush(Color.FromRgb(64, 78, 237), Color.FromRgb(64, 78, 237), 22);
         g.Freeze(); return g;
     }
     static LinearGradientBrush BlackActiveGradient() {
-        var g = new LinearGradientBrush(Color.FromRgb(255, 127, 115), Color.FromRgb(232, 90, 77), 90);
+        var g = new LinearGradientBrush(Color.FromRgb(240, 178, 50), Color.FromRgb(240, 178, 50), 90);
         g.Freeze(); return g;
     }
 
@@ -182,7 +181,7 @@ static class Theme {
     public static Style ActRowStyle() {
         return (Style)XamlReader.Parse(@"
 <Style xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='ListBoxItem'>
-  <Setter Property='Foreground' Value='#E3EDFF'/>
+  <Setter Property='Foreground' Value='#F2F3F5'/>
   <Setter Property='Background' Value='Transparent'/>
   <Setter Property='BorderBrush' Value='Transparent'/>
   <Setter Property='Template'>
@@ -197,16 +196,16 @@ static class Theme {
   </Setter>
   <Style.Triggers>
     <Trigger Property='IsMouseOver' Value='True'>
-      <Setter Property='Background' Value='#2E3F54'/>
-      <Setter Property='BorderBrush' Value='#5B6D86'/>
+      <Setter Property='Background' Value='#404249'/>
+      <Setter Property='BorderBrush' Value='#80848E'/>
     </Trigger>
     <Trigger Property='IsSelected' Value='True'>
-      <Setter Property='Background' Value='#384B69'/>
-      <Setter Property='Foreground' Value='#FFFFFF'/>
-      <Setter Property='BorderBrush' Value='#BBB5F4'/>
+      <Setter Property='Background' Value='#383B55'/>
+      <Setter Property='Foreground' Value='#F2F3F5'/>
+      <Setter Property='BorderBrush' Value='#7983F5'/>
     </Trigger>
     <Trigger Property='IsKeyboardFocused' Value='True'>
-      <Setter Property='BorderBrush' Value='#9CD8F1'/>
+      <Setter Property='BorderBrush' Value='#F2F3F5'/>
     </Trigger>
   </Style.Triggers>
 </Style>");
@@ -216,7 +215,7 @@ static class Theme {
         return MakeButton(label, iconData, Surface2, Text2, LineStrong, ButtonHover, 11, 42, new Thickness(14, 0, 14, 0));
     }
     public static Button PrimaryButton(string label, string iconData) {
-        return MakeButton(label, iconData, PrimaryBrush, AquaInk, AquaStrong, PrimaryHoverBrush, 11, 44, new Thickness(18, 0, 18, 0));
+        return MakeButton(label, iconData, PrimaryBrush, AccentInk, Accent, PrimaryHoverBrush, 11, 44, new Thickness(18, 0, 18, 0));
     }
     public static Button GhostButton(string label, string iconData) {
         return MakeButton(label, iconData, Transparent, Muted, Line, Surface2, 11, 42, new Thickness(14, 0, 14, 0));
@@ -227,7 +226,7 @@ static class Theme {
         track.SetValue(FrameworkElement.WidthProperty, 36.0);
         track.SetValue(FrameworkElement.HeightProperty, 20.0);
         track.SetValue(Border.CornerRadiusProperty, new CornerRadius(999));
-        track.SetValue(Border.BackgroundProperty, Frozen(36, 50, 66));
+        track.SetValue(Border.BackgroundProperty, Surface3);
         track.SetValue(Border.BorderBrushProperty, LineStrong);
         track.SetValue(Border.BorderThicknessProperty, new Thickness(1));
         track.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
@@ -237,7 +236,7 @@ static class Theme {
         thumb.SetValue(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left);
         thumb.SetValue(FrameworkElement.VerticalAlignmentProperty, VerticalAlignment.Center);
         thumb.SetValue(FrameworkElement.MarginProperty, new Thickness(3, 0, 0, 0));
-        thumb.SetValue(Shape.FillProperty, Frozen(184, 197, 208));
+        thumb.SetValue(Shape.FillProperty, Text2);
         track.AppendChild(thumb);
         var tpl = new ControlTemplate(typeof(ToggleButton)) { VisualTree = track };
         var on = new Trigger { Property = ToggleButton.IsCheckedProperty, Value = true };
@@ -263,17 +262,17 @@ static class Theme {
     <Track x:Name='PART_Track' VerticalAlignment='Center' Orientation='Horizontal' IsDirectionReversed='False'>
       <Track.DecreaseRepeatButton>
         <RepeatButton Command='{x:Static Slider.DecreaseLarge}' Height='10' Focusable='False' VerticalAlignment='Center'>
-          <RepeatButton.Template><ControlTemplate TargetType='RepeatButton'><Border Background='#9CD8F1' CornerRadius='5'/></ControlTemplate></RepeatButton.Template>
+          <RepeatButton.Template><ControlTemplate TargetType='RepeatButton'><Border Background='#7983F5' CornerRadius='5'/></ControlTemplate></RepeatButton.Template>
         </RepeatButton>
       </Track.DecreaseRepeatButton>
       <Track.Thumb>
         <Thumb Width='20' Height='20' Cursor='Hand'>
-          <Thumb.Template><ControlTemplate TargetType='Thumb'><Border Width='20' Height='20' CornerRadius='10' Background='#EFF8FF' BorderBrush='#BBB5F4' BorderThickness='3'/></ControlTemplate></Thumb.Template>
+          <Thumb.Template><ControlTemplate TargetType='Thumb'><Border Width='20' Height='20' CornerRadius='10' Background='#F2F3F5' BorderBrush='#7983F5' BorderThickness='3'/></ControlTemplate></Thumb.Template>
         </Thumb>
       </Track.Thumb>
       <Track.IncreaseRepeatButton>
         <RepeatButton Command='{x:Static Slider.IncreaseLarge}' Height='10' Focusable='False' VerticalAlignment='Center'>
-          <RepeatButton.Template><ControlTemplate TargetType='RepeatButton'><Border Background='#131923' BorderBrush='#48576D' BorderThickness='1' CornerRadius='5'/></ControlTemplate></RepeatButton.Template>
+          <RepeatButton.Template><ControlTemplate TargetType='RepeatButton'><Border Background='#0B0C10' BorderBrush='#80848E' BorderThickness='1' CornerRadius='5'/></ControlTemplate></RepeatButton.Template>
         </RepeatButton>
       </Track.IncreaseRepeatButton>
     </Track>
@@ -301,10 +300,10 @@ sealed class ChipView {
         Box.Background = bg;
         Box.Visibility = string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
     }
-    public void Aqua(string text) { Set(text, Theme.Aqua, Theme.AquaBorder, Theme.AquaSoft); }
+    public void Ok(string text) { Set(text, Theme.Ok, Theme.OkBorder, Theme.OkSoft); }
     public void Amber(string text) { Set(text, Theme.Amber, Theme.AmberBorder, Theme.AmberSoft); }
     public void Red(string text) { Set(text, Theme.Red, Theme.RedBorder, Theme.RedSoft); }
-    public void Violet(string text) { Set(text, Theme.Violet, Theme.VioletBorder, Theme.VioletSoft); }
+    public void Neutral(string text) { Set(text, Theme.Text2, Theme.Line, Theme.Surface3); }
     public void Muted(string text) { Set(text, Theme.Muted, Theme.Line, Theme.Canvas); }
     public void Clear() { Set("", Theme.Muted, Theme.Line, Theme.Canvas); }
 }
@@ -328,7 +327,7 @@ sealed class PillView {
         Label.Text = text; Label.Foreground = fg; dot.Fill = fg;
         Box.BorderBrush = border; Box.Background = bg;
     }
-    public void Aqua(string text) { Set(text, Theme.Aqua, Theme.AquaBorder, Theme.AquaSoft); }
+    public void Ok(string text) { Set(text, Theme.Ok, Theme.OkBorder, Theme.OkSoft); }
     public void Amber(string text) { Set(text, Theme.Amber, Theme.AmberBorder, Theme.AmberSoft); }
     public void Red(string text) { Set(text, Theme.Red, Theme.RedBorder, Theme.RedSoft); }
     public void Muted(string text) { Set(text, Theme.Text2, Theme.Line, Theme.Surface2); }

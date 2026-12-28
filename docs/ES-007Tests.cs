@@ -23,7 +23,7 @@ sealed partial class Panel {
         var pane=(StackPanel)dialog.Content;
         var root=new StackPanel { Background=Theme.Canvas,Width=490 };
         dialog.Content=null;
-        root.Children.Add(new TextBlock { Text=dialog.Title,Margin=new Thickness(20,14,0,0),Foreground=Theme.Aqua,FontSize=20 });
+        root.Children.Add(new TextBlock { Text=dialog.Title,Margin=new Thickness(20,14,0,0),Foreground=Theme.Ok,FontSize=20 });
         root.Children.Add(pane);
         root.Children.Add(new TextBlock { Text="ES-007   /   DATOS SINTÉTICOS",Margin=new Thickness(20,0,0,14),Foreground=Theme.Muted });
         root.Measure(new Size(490,double.PositiveInfinity));
