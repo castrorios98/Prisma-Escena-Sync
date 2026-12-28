@@ -1,6 +1,6 @@
 # Prisma EscenaSync
 
-**[Descargar EscenaSync ES-014 para Windows (ZIP portable, versión de ensayo)](https://github.com/castrorios98/Prisma-Escena-Sync/releases/tag/es-014-preview)**. Descomprima y abra `EscenaSync.exe`. No certificado para una función sin ensayo completo.
+**[Descargar EscenaSync ES-014 para Windows (ZIP portable)](https://github.com/castrorios98/Prisma-Escena-Sync/releases/tag/es-014)**. Descomprima y abra `EscenaSync.exe`. Funcionó en el evento de San José del 27 de diciembre según su responsable; sin certificación independiente y sin la prueba de 45:30 completada en esta versión.
 
 **[Punto de reanudación — 26 de diciembre de 2026](docs/CONTINUIDAD-20261226.md)**: consultar primero para continuar el trabajo y preservar entregas anteriores.
 
@@ -27,4 +27,4 @@ Reproductor de dos vídeos sincronizados para Windows: fondo central y subtítul
 
 ## Próxima validación
 
-ES-014 ha sido aprobada por el equipo operador según informa el propietario y se prevé usarla el 27 de diciembre. Mantener intacto el paquete entregado hasta conocer el resultado de la función. Proteger los ajustes, comprobar salidas y sonido reales y conservar ES-013 como respaldo en modo directo. El ensayo contractual largo independiente permanece pendiente. No promover la publicación de ensayo a una versión estable sin la evidencia correspondiente.
+ES-014 se usó el 27 de diciembre en San José y funcionó correctamente según informa el propietario. La versión final descargable añade el icono; su fuente está en la rama `es-014-final`. Proteger los ajustes, comprobar salidas y sonido reales y conservar ES-013 como respaldo en modo directo. El ensayo contractual largo independiente permanece pendiente. No promover la publicación de ensayo a una versión estable sin la evidencia correspondiente.
