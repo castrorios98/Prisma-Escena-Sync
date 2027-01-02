@@ -2,6 +2,8 @@
 
 **[Descargar EscenaSync ES-014 para Windows (ZIP portable)](https://github.com/castrorios98/Prisma-Escena-Sync/releases/tag/es-014)**. Descomprima y abra `EscenaSync.exe`. Funcionó en el evento de San José del 27 de diciembre según su responsable; sin certificación independiente y sin la prueba de 45:30 completada en esta versión.
 
+**[Auditoría y arquitectura multipantalla (1-01-2027)](docs/PRISMA-ESCENASYNC-MULTIDISPLAY-001.md):** diseño para revisión; no implementado.
+
 **[Punto de reanudación — 26 de diciembre de 2026](docs/CONTINUIDAD-20261226.md)**: consultar primero para continuar el trabajo y preservar entregas anteriores.
 
 Reproductor de dos vídeos sincronizados para Windows: fondo central y subtítulos laterales, con un panel de operación y hasta tres salidas externas. Un splitter puede duplicar los subtítulos en dos pantallas físicas; esa señal compartida solo admite una calibración digital conjunta. Las salidas independientes permiten calibraciones distintas.
